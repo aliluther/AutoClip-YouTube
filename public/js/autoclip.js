@@ -14,12 +14,12 @@
     window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1";
 
-  const CLIP_ENGINE_BASE =
+  let CLIP_ENGINE_BASE =
     IS_LOCAL_HOST
       ? API_BASE
       : (typeof window !== "undefined" && window.ALI_CLIP_ENGINE_BASE
           ? String(window.ALI_CLIP_ENGINE_BASE).replace(/\/+$/, "")
-          : "http://localhost:8765");
+          : "http://127.0.0.1:8765");
 
   const state = {
     mode: "youtube", // 'youtube' | 'local'
@@ -479,15 +479,28 @@
 
   // --- Server Status Check ---
   async function checkServerStatus() {
-    try {
-      const res = await fetch(`${CLIP_ENGINE_BASE}/api/status`, { cache: "no-store" });
-      if (!res.ok) throw new Error("Offline");
-      const data = await res.json();
-      state.serverOnline = !!data.ok;
-      state.hasYtDlp = !!data.hasYtDlp;
-      state.hasFfmpeg = !!data.hasFfmpeg;
-      state.canExportMp4 = !!data.canExportMp4;
-    } catch {
+    const candidates = IS_LOCAL_HOST
+      ? [CLIP_ENGINE_BASE]
+      : [...new Set([CLIP_ENGINE_BASE, "http://127.0.0.1:8765", "http://localhost:8765"].filter(Boolean))];
+
+    let connected = false;
+    for (const base of candidates) {
+      try {
+        const res = await fetch(`${base}/api/status`, { cache: "no-store" });
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (data && data.ok) {
+          CLIP_ENGINE_BASE = base;
+          state.serverOnline = true;
+          state.hasYtDlp = !!data.hasYtDlp;
+          state.hasFfmpeg = !!data.hasFfmpeg;
+          state.canExportMp4 = !!data.canExportMp4;
+          connected = true;
+          break;
+        }
+      } catch {}
+    }
+    if (!connected) {
       state.serverOnline = false;
       state.hasYtDlp = false;
       state.hasFfmpeg = false;
