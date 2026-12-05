@@ -128,12 +128,13 @@ function hashPassword(password, salt) {
 
 function verifyPassword(user, password) {
   if (!user) return false;
-  if (user.passwordSalt && user.passwordHash) {
-    const check = crypto.createHash("sha256").update(`${user.passwordSalt}:${password}`).digest("hex");
+  const saltVal = user.salt || user.passwordSalt || "";
+  if (saltVal && user.passwordHash) {
+    const check = crypto.createHash("sha256").update(`${saltVal}:${password}`).digest("hex");
     if (check === user.passwordHash) return true;
   }
   if (user.passwordHash) {
-    const alt1 = crypto.createHash("sha256").update(`${password}${user.passwordSalt || ""}`).digest("hex");
+    const alt1 = crypto.createHash("sha256").update(`${password}${saltVal}`).digest("hex");
     const alt2 = crypto.createHash("sha256").update(password).digest("hex");
     if (alt1 === user.passwordHash || alt2 === user.passwordHash) return true;
   }
@@ -744,9 +745,23 @@ module.exports = async function handler(req, res) {
       }
       if (pathname === "/api/admin/user/ban" && req.method === "POST") {
         if (!target) return sendJson(res, { ok: false, error: "User tidak ditemukan." }, 404);
-        if (body.unban) { target.isBannedPermanent = false; target.bannedUntilMs = 0; }
-        else if (body.permanent) { target.isBannedPermanent = true; if (target.lastIp && !db.bannedIps.includes(target.lastIp)) db.bannedIps.push(target.lastIp); }
-        else { target.bannedUntilMs = Date.now() + Number(body.hours || 24) * 3600 * 1000; }
+        const dur = String(body.duration || "").toLowerCase();
+        const isUnban = body.unban === true || body.ban === false || dur === "unban";
+        if (isUnban) {
+          target.isBannedPermanent = false;
+          target.bannedUntilMs = 0;
+        } else if (body.permanent === true || dur === "permanent") {
+          target.isBannedPermanent = true;
+          target.bannedUntilMs = 0;
+          if (target.lastIp && !db.bannedIps.includes(target.lastIp)) db.bannedIps.push(target.lastIp);
+          db.testimonials = db.testimonials.filter((t) => String(t.username || t.name || "").toLowerCase() !== targetLow);
+        } else {
+          const daysMap = { "1d": 1, "3d": 3, "7d": 7, "30d": 30 };
+          const hrs = daysMap[dur] ? daysMap[dur] * 24 : Number(body.hours || 24);
+          target.isBannedPermanent = false;
+          target.bannedUntilMs = Date.now() + hrs * 3600 * 1000;
+          db.testimonials = db.testimonials.filter((t) => String(t.username || t.name || "").toLowerCase() !== targetLow);
+        }
         db.sessions = db.sessions.filter((s) => String(s.username || "").toLowerCase() !== targetLow);
         await saveDb(db);
         return sendJson(res, { ok: true, testimonials: enrichTestimonials(db) });
