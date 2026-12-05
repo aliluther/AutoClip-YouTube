@@ -263,12 +263,16 @@ function parseAmountFromText(text) {
 
 async function syncDiscordDonations(db) {
   const cfg = await loadConfig();
-  if (!cfg.discordBotToken || !cfg.discordChannelId) return { synced: 0, grantedUsers: [] };
+  if (!cfg.discordBotToken || !cfg.discordChannelId) {
+    return { synced: 0, grantedUsers: [], reason: "missing_config" };
+  }
   try {
     const res = await fetch(`https://discord.com/api/v10/channels/${cfg.discordChannelId}/messages?limit=50`, {
       headers: { Authorization: `Bot ${cfg.discordBotToken}` },
     });
-    if (!res.ok) return { synced: 0, grantedUsers: [] };
+    if (!res.ok) {
+      return { synced: 0, grantedUsers: [], discordStatus: res.status };
+    }
     const msgs = await res.json();
     if (!Array.isArray(msgs)) return { synced: 0, grantedUsers: [] };
 
