@@ -9,6 +9,16 @@
       ? ""
       : "http://localhost:8765");
 
+  const CLIP_ENGINE_BASE =
+    (typeof window !== "undefined" && window.ALI_CLIP_ENGINE_BASE
+      ? String(window.ALI_CLIP_ENGINE_BASE).replace(/\/+$/, "")
+      : "") || API_BASE;
+
+  const IS_LOCAL_HOST =
+    window.location.protocol === "file:" ||
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+
   const state = {
     mode: "youtube", // 'youtube' | 'local'
     serverOnline: false,
@@ -182,6 +192,7 @@
     acSupportCopyWrap: document.getElementById("acSupportCopyWrap"),
     btnAcCopyUser: document.getElementById("btnAcCopyUser"),
     acSupportAgree: document.getElementById("acSupportAgree"),
+    acSupportTermsAgree: document.getElementById("acSupportTermsAgree"),
     btnAcSupportNow: document.getElementById("btnAcSupportNow"),
     btnAcSupportCancel: document.getElementById("btnAcSupportCancel"),
 
@@ -441,7 +452,7 @@
   // --- Server Status Check ---
   async function checkServerStatus() {
     try {
-      const res = await fetch(`${API_BASE}/api/status`, { cache: "no-store" });
+      const res = await fetch(`${CLIP_ENGINE_BASE}/api/status`, { cache: "no-store" });
       if (!res.ok) throw new Error("Offline");
       const data = await res.json();
       state.serverOnline = !!data.ok;
@@ -464,7 +475,9 @@
           : "Engine Aktif • Butuh yt-dlp/FFmpeg";
       } else {
         el.serverStatusPill.classList.add("status-offline");
-        el.serverStatusText.textContent = "Server Offline (Jalankan START_AUTOCLIP.bat)";
+        el.serverStatusText.textContent = IS_LOCAL_HOST
+          ? "Server Offline (Jalankan START_AUTOCLIP.bat)"
+          : "Server Render MP4 Sedang Maintenance / Offline";
       }
     }
 
@@ -637,6 +650,7 @@
     }
     if (!el.ovSupportAutoClip) return;
     if (el.acSupportAgree) el.acSupportAgree.checked = false;
+    if (el.acSupportTermsAgree) el.acSupportTermsAgree.checked = false;
     if (el.btnAcSupportNow) {
       el.btnAcSupportNow.disabled = true;
       el.btnAcSupportNow.style.opacity = "0.5";
@@ -1277,7 +1291,7 @@
       let framesList = [];
       // 1. Extract 4 crisp frames directly from the ACTUAL Clip #1 segment using FFmpeg!
       if (clips && clips.length > 0) {
-        const segRes = await fetch(`${API_BASE}/api/segment-frames`, {
+        const segRes = await fetch(`${CLIP_ENGINE_BASE}/api/segment-frames`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1297,7 +1311,7 @@
       if (framesList.length === 0) {
         const sampleTimes = (clips || []).slice(0, 3).map((c) => Math.floor(c.peakTime || c.start || 15));
         while (sampleTimes.length < 3) sampleTimes.push(Math.max(5, Math.floor((duration || 300) * (sampleTimes.length + 1) / 4)));
-        const res = await fetch(`${API_BASE}/api/scan-frames?videoId=${encodeURIComponent(videoId)}&times=${sampleTimes.join(",")}`);
+        const res = await fetch(`${CLIP_ENGINE_BASE}/api/scan-frames?videoId=${encodeURIComponent(videoId)}&times=${sampleTimes.join(",")}`);
         const json = await res.json();
         if (res.ok && json.ok && json.frames) framesList = json.frames;
       }
@@ -1311,7 +1325,7 @@
       const det = await detectFacecamAcrossFrames(loadedImgs);
       if ((!det.zoneLabel || det.zoneLabel.includes("Smart Scan")) && clips && clips.length > 1) {
         try {
-          const segRes2 = await fetch(`${API_BASE}/api/segment-frames`, {
+          const segRes2 = await fetch(`${CLIP_ENGINE_BASE}/api/segment-frames`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -2095,7 +2109,7 @@
 
   async function scanPodcastClipTimeline(videoId, clip, isDual) {
     try {
-      const segRes = await fetch(`${API_BASE}/api/segment-frames`, {
+      const segRes = await fetch(`${CLIP_ENGINE_BASE}/api/segment-frames`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -2216,14 +2230,18 @@
           sensitivity: state.sensitivity,
         });
         updateRenderProgress(12, "Mendeteksi Momen Paling Seru...", "Membaca data Most Replayed Heatmap & Chapters YouTube...", "Langkah 1/3 • Analisis Video");
-        const res = await fetch(`${API_BASE}/api/analyze?${qs.toString()}`);
+        const res = await fetch(`${CLIP_ENGINE_BASE}/api/analyze?${qs.toString()}`);
         const json = await res.json();
         if (!res.ok || !json.ok) {
           throw new Error(json.error || "Gagal menganalisis video YouTube.");
         }
         data = json;
       } else {
-        throw new Error("Server lokal belum aktif! Klik dua kali START_AUTOCLIP.bat agar website bisa otomatis scan facecam & render file MP4.");
+        throw new Error(
+          IS_LOCAL_HOST
+            ? "Server lokal belum aktif! Klik dua kali START_AUTOCLIP.bat agar website bisa otomatis scan facecam & render file MP4."
+            : "Server render AutoClip sedang offline / maintenance sementara. Silakan coba lagi beberapa saat lagi atau hubungi Admin lewat Chat Admin."
+        );
       }
 
       if (!data.clips || data.clips.length === 0) {
@@ -2303,7 +2321,11 @@
 
       // STEP 3: Render ALL Clips into real .MP4 files!
       if (!state.canExportMp4) {
-        throw new Error("yt-dlp atau FFmpeg belum terpasang! Jalankan INSTALL_EXPORT_TOOLS.bat sekali saja lalu restart START_AUTOCLIP.bat.");
+        throw new Error(
+          IS_LOCAL_HOST
+            ? "yt-dlp atau FFmpeg belum terpasang! Jalankan INSTALL_EXPORT_TOOLS.bat sekali saja lalu restart START_AUTOCLIP.bat."
+            : "Server render MP4 AutoClip sedang maintenance / belum dihubungkan. Silakan coba lagi nanti atau hubungi Admin lewat Chat Admin."
+        );
       }
 
       const totalClips = data.clips.length;
@@ -2328,7 +2350,7 @@
         const authTok = localStorage.getItem("ali_auth_token") || "";
         if (authTok) clipHeaders["Authorization"] = `Bearer ${authTok}`;
 
-        const res = await fetch(`${API_BASE}/api/prepare-clip`, {
+        const res = await fetch(`${CLIP_ENGINE_BASE}/api/prepare-clip`, {
           method: "POST",
           headers: clipHeaders,
           body: JSON.stringify({
@@ -3019,7 +3041,7 @@
     el.finalVideoWrapper.classList.remove("hidden");
     el.btnMuteToggle.classList.remove("hidden");
 
-    const src = clip.mp4Url.startsWith("blob:") ? clip.mp4Url : `${API_BASE}${clip.mp4Url}`;
+    const src = clip.mp4Url.startsWith("blob:") ? clip.mp4Url : `${CLIP_ENGINE_BASE}${clip.mp4Url}`;
     if (el.finalVideoEl.dataset.loadedSrc !== src) {
       el.finalVideoEl.dataset.loadedSrc = src;
       el.finalVideoEl.src = src;
@@ -3160,7 +3182,7 @@
     }
     const url = clip.mp4Url.startsWith("blob:")
       ? clip.mp4Url
-      : `${API_BASE}${clip.mp4Url}?download=1`;
+      : `${CLIP_ENGINE_BASE}${clip.mp4Url}?download=1`;
     const a = document.createElement("a");
     a.href = url;
     a.download = clip.fileName || `AutoClip_${clip.id}.mp4`;
@@ -3253,11 +3275,13 @@
       });
     }
     if (el.acSupportAgree && el.btnAcSupportNow) {
-      el.acSupportAgree.addEventListener("change", () => {
-        const ok = el.acSupportAgree.checked;
+      const syncAcSupportBtn = () => {
+        const ok = Boolean(el.acSupportAgree.checked && (!el.acSupportTermsAgree || el.acSupportTermsAgree.checked));
         el.btnAcSupportNow.disabled = !ok;
         el.btnAcSupportNow.style.opacity = ok ? "1" : "0.5";
-      });
+      };
+      el.acSupportAgree.addEventListener("change", syncAcSupportBtn);
+      if (el.acSupportTermsAgree) el.acSupportTermsAgree.addEventListener("change", syncAcSupportBtn);
     }
     if (el.btnAcSupportNow) {
       el.btnAcSupportNow.addEventListener("click", () => {
