@@ -200,6 +200,12 @@
 
     ovAuthModalAc: document.getElementById("ovAuthModalAc"),
     btnCloseAuthAc: document.getElementById("btnCloseAuthAc"),
+    ovLocalEngineModal: document.getElementById("ovLocalEngineModal"),
+    btnCloseLocalEngineModal: document.getElementById("btnCloseLocalEngineModal"),
+    leLockedUserTag: document.getElementById("leLockedUserTag"),
+    btnCopyLeUser: document.getElementById("btnCopyLeUser"),
+    btnSwitchToLocalUploadFromModal: document.getElementById("btnSwitchToLocalUploadFromModal"),
+    btnRecheckLocalEngine: document.getElementById("btnRecheckLocalEngine"),
     acAuthTitle: document.getElementById("acAuthTitle"),
     acAuthLoginPane: document.getElementById("acAuthLoginPane"),
     acAuthDaftarPane: document.getElementById("acAuthDaftarPane"),
@@ -449,6 +455,26 @@
       state.renderTimer = null;
     }
     el.renderScreen.classList.add("hidden");
+  }
+
+  function getEngineHeaders(extra = {}) {
+    const h = { ...extra };
+    const u = state.currentUsername || localStorage.getItem("ali_current_user") || "";
+    const tok = localStorage.getItem("ali_auth_token") || "";
+    if (u) h["X-Ali-User"] = u;
+    if (tok) h["Authorization"] = `Bearer ${tok}`;
+    return h;
+  }
+
+  function openLocalEngineModal() {
+    if (!el.ovLocalEngineModal) return;
+    const u = state.currentUsername || localStorage.getItem("ali_current_user") || "username";
+    if (el.leLockedUserTag) el.leLockedUserTag.textContent = `@${u}`;
+    el.ovLocalEngineModal.classList.remove("hidden");
+  }
+
+  function closeLocalEngineModal() {
+    if (el.ovLocalEngineModal) el.ovLocalEngineModal.classList.add("hidden");
   }
 
   // --- Server Status Check ---
@@ -2199,6 +2225,11 @@
 
   // --- FULL AUTOMATIC YOUTUBE PIPELINE (Analyze -> Scan Facecam -> Render ALL MP4 -> Reveal Locked Results) ---
   async function runYouTubeAutoClipPipeline() {
+    if (!isAcLoggedIn()) {
+      openAcAuthModal(() => runYouTubeAutoClipPipeline());
+      return;
+    }
+
     const rawUrl = el.youtubeUrlInput.value.trim();
     const videoId = extractYouTubeId(rawUrl);
     if (!videoId) {
@@ -2208,6 +2239,10 @@
     }
 
     await checkServerStatus();
+    if (!state.serverOnline || !state.canExportMp4) {
+      openLocalEngineModal();
+      return;
+    }
 
     state.mode = "youtube";
     state.maxClips = Number(el.maxClipsSelect.value);
@@ -2232,7 +2267,9 @@
           sensitivity: state.sensitivity,
         });
         updateRenderProgress(12, "Mendeteksi Momen Paling Seru...", "Membaca data Most Replayed Heatmap & Chapters YouTube...", "Langkah 1/3 • Analisis Video");
-        const res = await fetch(`${CLIP_ENGINE_BASE}/api/analyze?${qs.toString()}`);
+        const res = await fetch(`${CLIP_ENGINE_BASE}/api/analyze?${qs.toString()}`, {
+          headers: getEngineHeaders(),
+        });
         const json = await res.json();
         if (!res.ok || !json.ok) {
           throw new Error(json.error || "Gagal menganalisis video YouTube.");
@@ -2348,9 +2385,7 @@
         );
         setStepState(el.rstep3, "active", `Klip ${i + 1}/${totalClips}`);
 
-        const clipHeaders = { "Content-Type": "application/json" };
-        const authTok = localStorage.getItem("ali_auth_token") || "";
-        if (authTok) clipHeaders["Authorization"] = `Bearer ${authTok}`;
+        const clipHeaders = getEngineHeaders({ "Content-Type": "application/json" });
 
         const res = await fetch(`${CLIP_ENGINE_BASE}/api/prepare-clip`, {
           method: "POST",
@@ -3283,6 +3318,41 @@
     if (el.ovSupportAutoClip) {
       el.ovSupportAutoClip.addEventListener("click", (e) => {
         if (e.target === el.ovSupportAutoClip) closeAutoClipSupportModal();
+      });
+    }
+    if (el.btnCloseLocalEngineModal) {
+      el.btnCloseLocalEngineModal.addEventListener("click", closeLocalEngineModal);
+    }
+    if (el.ovLocalEngineModal) {
+      el.ovLocalEngineModal.addEventListener("click", (e) => {
+        if (e.target === el.ovLocalEngineModal) closeLocalEngineModal();
+      });
+    }
+    if (el.btnCopyLeUser) {
+      el.btnCopyLeUser.addEventListener("click", async () => {
+        const u = state.currentUsername || localStorage.getItem("ali_current_user") || "";
+        if (!u) return;
+        try { await navigator.clipboard.writeText(u); } catch {}
+        showToast(`Username "${u}" disalin! Paste saat membuka START_ENGINE.bat.`, "success");
+      });
+    }
+    if (el.btnSwitchToLocalUploadFromModal) {
+      el.btnSwitchToLocalUploadFromModal.addEventListener("click", () => {
+        closeLocalEngineModal();
+        const localTab = document.querySelector('[data-mode="local"]');
+        if (localTab) localTab.click();
+        showToast("Mode Upload Video Lokal aktif — langsung drag & drop video kamu!", "success");
+      });
+    }
+    if (el.btnRecheckLocalEngine) {
+      el.btnRecheckLocalEngine.addEventListener("click", async () => {
+        await checkServerStatus();
+        if (state.serverOnline && state.canExportMp4) {
+          closeLocalEngineModal();
+          showToast("✅ Local Engine terhubung! Siap render Link YouTube.", "success");
+        } else {
+          showToast("Local Engine belum terdeteksi. Pastikan START_ENGINE.bat sudah berjalan.", "error");
+        }
       });
     }
     if (el.acSupportAgree && el.btnAcSupportNow) {
