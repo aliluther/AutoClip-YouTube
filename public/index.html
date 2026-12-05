@@ -2694,28 +2694,27 @@
       const unmuteBtn = (mutedActive && !hideActionsForHelper)
         ? `<button type="button" class="pdrop-item" onclick="submitMuteUserDirect('${escapeHtml(u.username)}', 'unmute')">🔊 Lepas Mute</button>`
         : '';
+      const banBtn = (!targetIsAdm && !hideActionsForHelper)
+        ? `<button type="button" class="pdrop-item danger" onclick="openBanUserModal('${escapeHtml(u.username)}')">⛔ Banned Akun</button>`
+        : '';
       const unbanBtn = (viewerIsAdm && u.isBanned)
         ? `<button type="button" class="pdrop-item" onclick="adminBanUser('${escapeHtml(u.username)}', false)">✅ Lepas Banned</button>`
         : '';
       const delBtn = (viewerIsAdm && u.username.toLowerCase() !== 'aliluther')
         ? `<button type="button" class="pdrop-item danger" onclick="adminDeleteUser('${escapeHtml(u.username)}')">🗑️ Hapus Akun</button>`
         : '';
-      const hasExtraMenu = !!(resetPassBtn || unmuteBtn || unbanBtn || delBtn);
-
-      const banActionBtn = (!targetIsAdm)
-        ? `<button type="button" class="badge-row-btn" style="border-color:rgba(239,68,68,.45); background:rgba(239,68,68,.14); color:#fca5a5;" onclick="openBanUserModal('${escapeHtml(u.username)}')">⛔ Banned</button>`
-        : '';
+      const hasExtraMenu = !!(resetPassBtn || unmuteBtn || banBtn || unbanBtn || delBtn);
 
       const aksiCellHtml = hideActionsForHelper
         ? `<span style="opacity:.4; font-size:11px;">—</span>`
         : `<div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:6px;">
               <button type="button" class="badge-row-btn" onclick="openAdminBadgeProfile('${escapeHtml(u.username)}')">🏷️ Badge</button>
-              ${banActionBtn}
               ${hasExtraMenu ? `
               <div class="dots-wrap">
                 <button type="button" class="dots-btn" onclick="toggleRowDotsMenu(event, 'dotsMenu_${idx}')" title="Opsi Lainnya">⋮</button>
                 <div class="dots-menu" id="dotsMenu_${idx}">
                   ${unmuteBtn}
+                  ${banBtn}
                   ${unbanBtn}
                   ${resetPassBtn}
                   ${delBtn}

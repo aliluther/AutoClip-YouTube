@@ -11,4 +11,4 @@ window.ALI_API_BASE = '';
 //    - Saat website di-host di Vercel dan ingin mengaktifkan Render MP4:
 //      jalankan PUBLIC_ONLINE.bat (atau VPS), lalu isi URL HTTPS-nya di sini (tanpa '/' di akhir),
 //      contoh: window.ALI_CLIP_ENGINE_BASE = 'https://xxxx.trycloudflare.com';
-window.ALI_CLIP_ENGINE_BASE = '';
+window.ALI_CLIP_ENGINE_BASE = 'https://paths-differ-hundreds-trademarks.trycloudflare.com';
