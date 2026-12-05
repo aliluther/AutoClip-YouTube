@@ -9,15 +9,17 @@
       ? ""
       : "http://localhost:8765");
 
-  const CLIP_ENGINE_BASE =
-    (typeof window !== "undefined" && window.ALI_CLIP_ENGINE_BASE
-      ? String(window.ALI_CLIP_ENGINE_BASE).replace(/\/+$/, "")
-      : "") || API_BASE;
-
   const IS_LOCAL_HOST =
     window.location.protocol === "file:" ||
     window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1";
+
+  const CLIP_ENGINE_BASE =
+    IS_LOCAL_HOST
+      ? API_BASE
+      : (typeof window !== "undefined" && window.ALI_CLIP_ENGINE_BASE
+          ? String(window.ALI_CLIP_ENGINE_BASE).replace(/\/+$/, "")
+          : "http://localhost:8765");
 
   const state = {
     mode: "youtube", // 'youtube' | 'local'
@@ -477,7 +479,7 @@
         el.serverStatusPill.classList.add("status-offline");
         el.serverStatusText.textContent = IS_LOCAL_HOST
           ? "Server Offline (Jalankan START_AUTOCLIP.bat)"
-          : "Server Render MP4 Sedang Maintenance / Offline";
+          : "Local Engine PC Belum Aktif (Jalankan START_AUTOCLIP.bat di PC kamu / pakai Upload Lokal)";
       }
     }
 
@@ -2240,7 +2242,7 @@
         throw new Error(
           IS_LOCAL_HOST
             ? "Server lokal belum aktif! Klik dua kali START_AUTOCLIP.bat agar website bisa otomatis scan facecam & render file MP4."
-            : "Server render AutoClip sedang offline / maintenance sementara. Silakan coba lagi beberapa saat lagi atau hubungi Admin lewat Chat Admin."
+            : "Local Engine di PC kamu belum aktif (localhost:8765). Jalankan START_AUTOCLIP.bat di PC kamu untuk render Link YouTube, atau pindah ke tab 'Upload Video Lokal' untuk langsung render di browser tanpa install!"
         );
       }
 
@@ -2324,7 +2326,7 @@
         throw new Error(
           IS_LOCAL_HOST
             ? "yt-dlp atau FFmpeg belum terpasang! Jalankan INSTALL_EXPORT_TOOLS.bat sekali saja lalu restart START_AUTOCLIP.bat."
-            : "Server render MP4 AutoClip sedang maintenance / belum dihubungkan. Silakan coba lagi nanti atau hubungi Admin lewat Chat Admin."
+            : "yt-dlp atau FFmpeg di Local Engine PC kamu belum terpasang. Jalankan INSTALL_EXPORT_TOOLS.bat di PC kamu, atau gunakan tab 'Upload Video Lokal' untuk render langsung di browser."
         );
       }
 
@@ -2363,6 +2365,7 @@
             camRatio: state.camRatio,
             timelineSegments: clip.timelineSegments || null,
             partnerSegment: clip.partnerSegment || null,
+            donorBoost: !!state.userIsDonor,
           }),
         });
         const prep = await res.json();
