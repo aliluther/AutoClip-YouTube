@@ -722,8 +722,12 @@ module.exports = async function handler(req, res) {
       const body = await readBody(req);
       const text = String(body.message || "").trim().slice(0, 1000);
       if (!text) return sendJson(res, { ok: false, error: "Pesan tidak boleh kosong." }, 400);
-      const targetUser = isStaff ? String(body.targetUser || body.username || "").trim() : usr.username;
-      if (!targetUser) return sendJson(res, { ok: false, error: "Pilih percakapan dulu." }, 400);
+      const targetUser = isStaff
+        ? String(body.toUser || body.targetUser || body.username || "__staff__").trim() || "__staff__"
+        : usr.username;
+      if (!isStaff && targetUser === "__staff__") {
+        return sendJson(res, { ok: false, error: "Akses khusus Admin & Helper." }, 403);
+      }
       const senderRole = prof.isAdmin ? "admin" : prof.isHelper ? "helper" : "user";
       db.supportMessages.push({
         id: `sm_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
