@@ -1368,24 +1368,34 @@ body {
 /* Toasts */
 .toast-container {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
   z-index: 2147483647;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
 }
 
 .toast {
-  background: #1a1e30;
+  background: rgba(20, 22, 38, 0.96);
   border: 1px solid var(--border-strong);
   color: #fff;
-  padding: 11px 16px;
-  border-radius: 12px;
-  font-size: 0.84rem;
+  padding: 11px 18px;
+  border-radius: 14px;
+  font-size: 0.82rem;
   font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  max-width: 360px;
   box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
   animation: slideIn 0.22s ease;
+  pointer-events: auto;
 }
 
 .toast.toast-success { border-color: rgba(16, 185, 129, 0.55); }
