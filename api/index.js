@@ -186,7 +186,7 @@ function getUserProfilePayload(db, user) {
   const isAdmin = Boolean(user.isAdmin || low === "aliluther");
   const donorEntry = (db.donors || []).find((d) => String(d.username || "").toLowerCase() === low);
   const isDonor = Boolean(user.isDonor || donorEntry);
-  const isCreator = Boolean(user.isCreator || CREATOR_NAMES.has(low));
+  const isCreator = typeof user.isCreator === "boolean" ? user.isCreator : CREATOR_NAMES.has(low);
   const isHelper = Boolean(user.isHelper);
   const isVip = Boolean(user.isVip);
   const ban = getBanState(user);
@@ -759,13 +759,28 @@ module.exports = async function handler(req, res) {
       if (pathname === "/api/admin/user/badge" && req.method === "POST") {
         if (!isAdm) return sendJson(res, { ok: false, error: "Khusus Admin." }, 403);
         if (!target) return sendJson(res, { ok: false, error: "User tidak ditemukan." }, 404);
-        const key = String(body.badge || "").toLowerCase();
+        const key = String(body.badgeType || body.badge || "").trim().toLowerCase();
         const grant = Boolean(body.grant);
-        if (key === "donor") target.isDonor = grant;
-        else if (key === "creator") target.isCreator = grant;
-        else if (key === "helper") target.isHelper = grant;
-        else if (key === "vip") target.isVip = grant;
-        else if (key === "admin") target.isAdmin = grant;
+        if (key === "donor") {
+          target.isDonor = grant;
+          if (grant) {
+            if (!db.donors.find((d) => String(d.username || "").toLowerCase() === targetLow)) {
+              db.donors.push({ username: target.username, totalDonated: 2000, updatedAt: new Date().toISOString() });
+            }
+          } else {
+            db.donors = db.donors.filter((d) => String(d.username || "").toLowerCase() !== targetLow);
+          }
+        } else if (key === "creator") {
+          target.isCreator = grant;
+        } else if (key === "helper") {
+          target.isHelper = grant;
+        } else if (key === "vip") {
+          target.isVip = grant;
+        } else if (key === "admin") {
+          target.isAdmin = grant;
+        } else {
+          return sendJson(res, { ok: false, error: "Jenis badge tidak valid." }, 400);
+        }
         await saveDb(db);
         return sendJson(res, { ok: true, testimonials: enrichTestimonials(db) });
       }
