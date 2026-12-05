@@ -1,0 +1,9 @@
+{
+  "outputDirectory": "public",
+  "cleanUrls": false,
+  "rewrites": [
+    { "source": "/autoclip", "destination": "/autoclip.html" },
+    { "source": "/styles.css", "destination": "/css/autoclip.css" },
+    { "source": "/app.js", "destination": "/js/autoclip.js" }
+  ]
+}

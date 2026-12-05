@@ -1,0 +1,12 @@
+{
+  "name": "website-ali-cloud-backend",
+  "version": "1.0.0",
+  "description": "Cloud Backend 24/7 untuk Website ALI + AutoClip Studio (Supabase + FFmpeg + yt-dlp)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

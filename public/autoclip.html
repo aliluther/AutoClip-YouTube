@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoClip ALI — Auto Klip Momen, Gameplay &amp; Render MP4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/autoclip.css" />
+  <script src="config.js"></script>
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button id="btnBackToAli" class="topbar-back-btn" type="button" onclick="goBackToMainMenu()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+          Kembali ke Halaman Utama
+        </button>
+      </div>
+
+      <div class="topbar-center">
+        <h1 class="topbar-title">✂️ AutoClip <span class="topbar-title-accent">ALI</span></h1>
+        <p class="topbar-sub">PROJECT BY ALI</p>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btnToolsInfo" class="btn btn-ghost btn-sm hidden" type="button">
+          Status Engine
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Input & Settings Card -->
+    <section class="hero-card">
+      <div class="hero-header">
+        <h1><span class="gradient-text">Hanya Support YOUTUBE</span> <span style="font-size:0.65em; font-weight:600; color:var(--text-muted);">(Untuk sementara waktu)</span></h1>
+        <p>Generate momen atau gameplay paling seru secara otomatis lalu render semua klip siap download</p>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-mode="youtube" role="tab" aria-selected="true" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+          LINK YOUTUBE
+        </button>
+        <button class="mode-tab" data-mode="local" role="tab" aria-selected="false" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload Rekaman Stream (Lokal)
+        </button>
+      </div>
+
+      <!-- YouTube Link Input Panel -->
+      <div id="panelYoutube" class="input-panel">
+        <div class="url-row">
+          <div class="url-input-wrap">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </span>
+            <input
+              id="youtubeUrlInput"
+              type="text"
+              placeholder="Paste Link"
+              autocomplete="off"
+            />
+            <button id="btnPasteUrl" class="btn-inline" type="button" title="Tempel dari Clipboard">Paste</button>
+          </div>
+          <button id="btnAnalyze" class="btn btn-primary btn-lg" type="button">
+            <span class="btn-spinner hidden" id="analyzeSpinner"></span>
+            <span id="analyzeBtnText">✨ Auto Klip Sekarang</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Local Video Upload Panel -->
+      <div id="panelLocal" class="input-panel hidden">
+        <div id="dropZone" class="drop-zone">
+          <input id="localFileInput" type="file" accept="video/mp4,video/webm,video/x-matroska,video/*" hidden />
+          <div class="drop-icon">🎬</div>
+          <div class="drop-title">Drag &amp; Drop rekaman OBS / Stream kamu di sini</div>
+          <div class="drop-sub">Otomatis analisis puncak suara (teriakan/tawa/clutch), scan facecam, lalu render video klip siap download!</div>
+          <button id="btnChooseLocal" class="btn btn-secondary" type="button">Pilih File Video</button>
+          <div id="localFileName" class="local-file-badge hidden"></div>
+        </div>
+      </div>
+
+      <!-- Core Auto-Clip Controls (Set before clicking Auto Klip!) -->
+      <div class="controls-grid">
+        <!-- Duration 0 - 180 Seconds (Biasa 0-60s, Donatur 0-180s) -->
+        <div class="control-box control-duration">
+          <div class="control-head">
+            <label for="durationSlider">Durasi Per Klip (0 – 180 detik)</label>
+            <div class="duration-value-wrap">
+              <input id="durationNumber" type="number" min="0" max="180" value="30" class="mini-num" aria-label="Durasi dalam detik" />
+              <span id="durationBadge" class="badge-accent">30 detik</span>
+            </div>
+          </div>
+
+          <input id="durationSlider" type="range" min="0" max="180" step="1" value="30" class="range-slider" />
+
+          <div class="range-scale">
+            <span>0d (Auto)</span>
+            <span>30d</span>
+            <span>60d</span>
+            <span>120d 👑</span>
+            <span>180d 👑</span>
+          </div>
+
+          <div class="preset-pills" id="durationPresets">
+            <button type="button" class="pill" data-dur="0">0 (Auto)</button>
+            <button type="button" class="pill" data-dur="15">15d</button>
+            <button type="button" class="pill active" data-dur="30">30d</button>
+            <button type="button" class="pill" data-dur="60">60d</button>
+            <button type="button" class="pill pill-donor" data-dur="90">90d 👑</button>
+            <button type="button" class="pill pill-donor" data-dur="120">120d 👑</button>
+            <button type="button" class="pill pill-donor" data-dur="180">180d 👑</button>
+          </div>
+          <p id="roleLimitHint" class="control-hint">User biasa: maks <strong>0–60 detik</strong> &amp; <strong>6 klip</strong>. Role <strong>👑 DONATUR</strong>: bebas hingga <strong>180 detik</strong> &amp; <strong>30 klip (&gt;24 klip)</strong>!</p>
+          <div id="betaDisclaimer" class="beta-disclaimer" role="note" style="margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid rgba(245,180,60,0.35);background:linear-gradient(135deg,rgba(245,180,60,0.08),rgba(140,60,220,0.08));font-size:12.5px;line-height:1.6;color:#b9bfd6;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:700;color:#f5c45e;font-size:13px;">
+              ⚠️ Disclaimer
+              <span style="padding:1px 8px;border-radius:999px;background:rgba(236,72,153,0.18);color:#f472b6;font-size:10.5px;letter-spacing:.06em;">BETA</span>
+            </div>
+            <ul style="margin:0;padding-left:18px;">
+              <li><strong>DONASI BERSIFAT SUKARELA &amp; TIDAK DAPAT DIKEMBALIKAN:</strong> Role 👑 DONATUR adalah bentuk apresiasi untuk dukungan kamu, bukan pembelian produk atau layanan berbayar.</li>
+              <li><strong>MASIH TAHAP BETA:</strong> Masih mungkin terjadi bug, hasil crop/deteksi wajah kurang tepat, render gagal, antrean lambat, atau server sedang maintenance.</li>
+              <li><strong>FITUR, BATASAN &amp; JUMLAH KLIP:</strong> Dapat berubah sewaktu-waktu tanpa pemberitahuan. Simpan/download hasil klip kamu, karena file di server bisa terhapus otomatis.</li>
+              <li><strong>PERINGATAN:</strong> Pastikan kamu punya hak atau izin atas video yang diklip. Segala penggunaan &amp; unggahan ulang hasil klip menjadi tanggung jawab pengguna.</li>
+              <li><strong>BUG ATAU KIRIM SARAN:</strong> Menemukan BUG atau Punya saran? Laporkan ke admin lewat <strong>chat admin</strong> di <strong>halaman utama</strong>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Secondary Options including Facecam Split Position -->
+        <div class="control-box">
+          <div class="control-row-stack">
+            <div class="two-col-mini">
+              <div class="field">
+                <label for="maxClipsSelect">Jumlah Klip MP4</label>
+                <select id="maxClipsSelect" class="select-input">
+                  <option value="1">1 Klip Terbaik (Tercepat)</option>
+                  <option value="3" selected>3 Klip Terbaik</option>
+                  <option value="5">5 Klip Terbaik</option>
+                  <option value="6">6 Klip (Maks. User Biasa)</option>
+                  <option value="8">8 Klip 👑 Donatur</option>
+                  <option value="12">12 Klip 👑 Donatur</option>
+                  <option value="24">24 Klip 👑 Donatur</option>
+                  <option value="30">30 Klip 👑 Donatur (&gt;24 Klip)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="sensitivitySelect">Sensitivitas Momen</label>
+                <select id="sensitivitySelect" class="select-input">
+                  <option value="low">Ketat (Paling Viral)</option>
+                  <option value="medium" selected>Seimbang</option>
+                  <option value="high">Agresif</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="aspectSelect">Format Hasil Video</label>
+              <select id="aspectSelect" class="select-input">
+                <option value="9:16" selected>9:16 Vertikal / Portrait (TikTok / Shorts / Reels)</option>
+                <option value="16:9">16:9 Landscape Asli (Tanpa Gerak Kamera)</option>
+                <option value="1:1">1:1 Square (Instagram / Facebook)</option>
+              </select>
+            </div>
+
+            <div class="field" id="contentCategoryField">
+              <label>Pilih Kategori Mode (Salah Satu)</label>
+              <div class="segmented-switch full-switch">
+                <button id="btnCatGameplay" class="seg-btn active" type="button">🎮 Gameplay</button>
+                <button id="btnCatPodcast" class="seg-btn" type="button">🎙️ Podcast</button>
+              </div>
+            </div>
+
+            <div class="field" id="gameplayOptionsWrap">
+              <label>Gameplay</label>
+              <div class="segmented-switch full-switch" style="margin-bottom:8px;">
+                <button id="btnGame1Screen" class="seg-btn" type="button">🖥️ 1 Layar (Fokus Game)</button>
+                <button id="btnGame2Screen" class="seg-btn active" type="button">📱 2 Layar (Facecam &amp; Gameplay)</button>
+              </div>
+              <div id="facecamOrderSubWrap" class="segmented-switch full-switch">
+                <button id="btnSetupCamTop" class="seg-btn active" type="button">Facecam di Atas ⬆</button>
+                <button id="btnSetupGameTop" class="seg-btn" type="button">Facecam di Bawah ⬇</button>
+              </div>
+            </div>
+
+            <div class="field hidden" id="podcastOptionsWrap">
+              <label>Podcast (Deteksi Mulut Gerak &amp; Penyimak)</label>
+              <div class="segmented-switch full-switch" style="margin-bottom:6px;">
+                <button id="btnPod1Screen" class="seg-btn" type="button">👤 1 Layar (Fokus Pembicara)</button>
+                <button id="btnPod2Screen" class="seg-btn active" type="button">👥 2 Layar (Pembicara &amp; Penyimak)</button>
+              </div>
+              <p class="control-hint" style="margin-top:4px; font-size:0.72rem;">Kamera otomatis mengikuti orang yang mulutnya bergerak saat berbicara; di mode 2 Layar panel kedua menyorot pembicara lain atau orang yang menyimak.</p>
+            </div>
+
+            <div class="field hidden" id="landscapeModeNotice">
+              <p class="control-hint" style="margin:0; padding:10px 12px; border-radius:10px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.3); color:#a7f3d0;">
+                📺 <strong>Landscape Asli (16:9):</strong> Video bawaan tidak diubah/digerakkan kameranya — hanya memotong momen penting termasuk obrolan serius (Deep Talk).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CINEMATIC RENDERING LOADING SCREEN (Shown while Auto-Clip & Render is running) -->
+    <section id="renderScreen" class="render-screen hidden" aria-live="polite">
+      <div class="render-card" id="renderCard">
+        <div id="renderDonorBoostBanner" class="render-donor-boost hidden">
+          <span class="rdb-icon">⚡</span>
+          <span class="rdb-text"><strong>👑 DONATUR BOOST RENDERING</strong> • Kecepatan Render <b>+25% Lebih Cepat</b></span>
+          <span class="rdb-pill">BOOST +25%</span>
+        </div>
+        <div class="render-visual">
+          <div class="render-ring">
+            <div class="render-ring-spin"></div>
+            <div class="render-ring-inner">
+              <span id="renderPctBig" class="render-pct-big">0%</span>
+              <span id="renderSubTag" class="render-sub-tag">RENDERING</span>
+            </div>
+          </div>
+          <div class="render-eq" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <h2 id="renderTitle" class="render-title">Sedang Memproses &amp; Merender Klip MP4...</h2>
+        <p id="renderDetail" class="render-detail">Menghubungi YouTube &amp; memindai puncak momen paling seru...</p>
+
+        <!-- Shimmering Progress Bar -->
+        <div class="render-bar-wrap">
+          <div class="render-bar-track">
+            <div id="renderBarFill" class="render-bar-fill" style="width: 0%"></div>
+          </div>
+          <div class="render-bar-meta">
+            <span id="renderClipCounter">Menyiapkan pipeline...</span>
+            <span id="renderElapsed">00:00</span>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Pipeline Checklist -->
+        <div class="render-steps">
+          <div class="rstep" id="rstep1">
+            <span class="rstep-icon">1</span>
+            <div class="rstep-text">
+              <strong>Deteksi Momen Seru</strong>
+              <span>Analisis heatmap Most Replayed &amp; durasi klip</span>
+            </div>
+            <span class="rstep-state">Menunggu</span>
+          </div>
+          <div class="rstep" id="rstep2">
+            <span class="rstep-icon">2</span>
+            <div class="rstep-text">
+              <strong id="rstep2Title">Scan Facecam Manusia &amp; Momen</strong>
+              <span id="rstep2Sub">Deteksi otomatis wajah &amp; mulut bergerak manusia</span>
+            </div>
+            <span class="rstep-state">Menunggu</span>
+          </div>
+          <div class="rstep" id="rstep3">
+            <span class="rstep-icon">3</span>
+            <div class="rstep-text">
+              <strong>Render Semua Klip ke File .MP4</strong>
+              <span id="rstep3Sub">Memotong segmen &amp; menggabungkan video HD siap download</span>
+            </div>
+            <span class="rstep-state">Menunggu</span>
+          </div>
+        </div>
+
+        <!-- Per-Clip Mini Render Pills -->
+        <div id="renderClipPills" class="render-clip-pills"></div>
+      </div>
+    </section>
+
+    <!-- FINAL LOCKED RESULTS SECTION (Appears ONLY when ALL clips are finished — Read-Only!) -->
+    <section id="studioSection" class="studio-section hidden">
+      <!-- Video Info & Finished Banner -->
+      <div class="card heatmap-card">
+        <div class="video-meta-bar">
+          <div class="video-meta-left">
+            <img id="metaThumb" class="meta-thumb" src="" alt="Thumbnail" />
+            <div>
+              <div class="done-ribbon">✅ Semua Klip Selesai Dirender • Siap Download</div>
+              <h2 id="metaTitle" class="meta-title">Judul Video</h2>
+              <div class="meta-sub">
+                <span id="metaAuthor">Channel</span>
+                <span>•</span>
+                <span id="metaDuration">00:00</span>
+                <span>•</span>
+                <span id="metaMethodBadge" class="method-badge">YouTube Most Replayed</span>
+                <span>•</span>
+                <span id="metaLayoutBadge" class="layout-badge">9:16 Facecam Atas</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="video-meta-actions">
+            <button id="btnDownloadAllMp4" class="btn btn-primary" type="button">
+              ⬇ Download Semua MP4
+            </button>
+            <button id="btnNewAutoClip" class="btn btn-secondary btn-sm" type="button">
+              ↺ Klip Video Lain
+            </button>
+          </div>
+        </div>
+
+        <!-- Read-Only Hype Heatmap -->
+        <div class="heatmap-wrap">
+          <div class="heatmap-head">
+            <span class="heatmap-title">Peta Puncak Momen Seru (Klik area klip untuk memutar hasil MP4)</span>
+            <div class="heatmap-legend">
+              <span><i class="dot-hype"></i> Intensitas Momen Seru</span>
+              <span><i class="dot-clip"></i> Klip Final (.MP4)</span>
+            </div>
+          </div>
+          <canvas id="heatmapCanvas" height="100"></canvas>
+          <div class="heatmap-axis">
+            <span>00:00</span>
+            <span id="axisMid">00:00</span>
+            <span id="axisEnd">00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Read-Only Results Workspace -->
+      <div class="workspace-grid">
+        <!-- Left: Finished MP4 Clips List (Read-Only, Ready to Download) -->
+        <aside class="card clips-panel">
+          <div class="panel-header">
+            <div>
+              <h3>Hasil Klip Final <span id="clipCountBadge" class="count-pill">0</span></h3>
+              <p class="panel-sub">Semua file sudah jadi .MP4 — klik untuk putar atau download</p>
+            </div>
+            <div class="sort-toggle">
+              <button class="sort-btn active" data-sort="score" type="button">Ter-Seru</button>
+              <button class="sort-btn" data-sort="time" type="button">Urutan</button>
+            </div>
+          </div>
+
+          <div id="clipsList" class="clips-list"></div>
+        </aside>
+
+        <!-- Right: Read-Only Final MP4 Player (No Edit Controls!) -->
+        <div class="card player-panel">
+          <div class="player-top-bar">
+            <div class="player-clip-heading">
+              <span id="activeClipRank" class="rank-pill">#1</span>
+              <span id="activeClipCategoryBadge" class="score-pill">🔥 Momen Seru</span>
+              <span id="activeClipScore" class="score-pill">🔥 Skor 95</span>
+              <span id="activeClipRange" class="mono-pill">00:00 → 00:30 (30d)</span>
+              <span id="activeClipFileBadge" class="mp4-badge-ready">✅ MP4 Final</span>
+            </div>
+            <span class="locked-pill" title="Hasil klip sudah final dan terkunci">🔒 Hasil Final</span>
+          </div>
+
+          <!-- Aspect Ratio Stage playing the ACTUAL rendered .MP4 -->
+          <div class="stage-outer">
+            <div class="stage-stack">
+              <div id="videoStage" class="video-stage aspect-9-16-split">
+                <!-- Final Rendered MP4 Video Player -->
+                <div id="finalVideoWrapper" class="player-layer">
+                  <video id="finalVideoEl" playsinline preload="auto"></video>
+                </div>
+                <!-- Fallback YouTube IFrame (only if server offline / no ffmpeg) -->
+                <div id="ytPlayerWrapper" class="player-layer hidden">
+                  <div id="ytPlayerMount"></div>
+                </div>
+                <!-- Safe Zone Tag -->
+                <div id="safeZoneOverlay" class="safe-zone-badge">MP4 FINAL • 9:16 SPLIT</div>
+              </div>
+
+              <div class="quick-split-bar">
+                <span id="activeClipTitleDisplay" class="final-clip-caption">Momen Seru #1</span>
+                <button id="btnMuteToggle" class="btn btn-ghost btn-sm hidden" type="button">🔊 Suara</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Playback Controls Only (Play / Replay / Progress / Loop) -->
+          <div class="playback-bar">
+            <button id="btnPlayToggle" class="btn btn-primary btn-sm" type="button">▶ Putar Klip</button>
+            <button id="btnReplayClip" class="btn btn-secondary btn-sm" type="button">↺ Ulang</button>
+            <div class="clip-progress-wrap">
+              <div class="clip-progress-bar" id="clipProgressTrack">
+                <div class="clip-progress-fill" id="clipProgressFill"></div>
+              </div>
+              <div class="clip-time-readout">
+                <span id="clipCurrentTime">00:00</span>
+                <span id="clipTotalTime">00:30</span>
+              </div>
+            </div>
+            <label class="toggle-inline">
+              <input id="toggleAutoLoop" type="checkbox" checked />
+              <span>Loop</span>
+            </label>
+          </div>
+
+          <!-- Clean Download Action Bar (No Edit / Delete buttons) -->
+          <div class="export-bar">
+            <button id="btnDownloadClip" class="btn btn-primary btn-lg flex-1" type="button">
+              ⬇ Download Klip MP4 Ini
+            </button>
+            <button id="btnCopyTimestampLink" class="btn btn-secondary" type="button">
+              🔗 Copy Link YouTube
+            </button>
+          </div>
+          <div id="exportStatusNote" class="export-note hidden"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Info Tools Export MP4 -->
+  <div id="toolsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Status Local Engine &amp; Render MP4</h3>
+        <button id="btnCloseModal" class="btn-close" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tool-status-list">
+          <div class="tool-row">
+            <span>Local Web Server (Analisis YouTube &amp; Streaming MP4)</span>
+            <strong id="modalServerState" class="tag-warn">Offline</strong>
+          </div>
+          <div class="tool-row">
+            <span>yt-dlp (Potong Cepat Segmen Stream YouTube)</span>
+            <strong id="modalYtdlpState" class="tag-warn">Belum Terpasang</strong>
+          </div>
+          <div class="tool-row">
+            <span>FFmpeg (Render Split Facecam + Gameplay ke MP4)</span>
+            <strong id="modalFfmpegState" class="tag-warn">Belum Terpasang</strong>
+          </div>
+        </div>
+
+        <div class="modal-guide">
+          <h4>Catatan:</h4>
+          <ol>
+            <li>Pastikan website dibuka lewat <code>START_AUTOCLIP.bat</code> di <code>http://localhost:8765</code>.</li>
+            <li>Jika <code>yt-dlp</code> / <code>FFmpeg</code> belum terpasang, jalankan <code>INSTALL_EXPORT_TOOLS.bat</code> sekali saja.</li>
+            <li>Semua file <code>.mp4</code> hasil render otomatis tersimpan juga di folder <code>AutoClip-YouTube\clips\</code>.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnRefreshStatus" class="btn btn-secondary" type="button">Cek Ulang Status</button>
+        <button id="btnOkModal" class="btn btn-primary" type="button">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Support / Donatur (Otomatis muncul saat melebihi batas user biasa) -->
+  <div id="ovSupportAutoClip" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card support-modal-card">
+      <button id="btnCloseSupportAc" class="btn-close" type="button" style="float:right;" aria-label="Tutup">✕</button>
+      <div style="font-size:44px; margin:6px 0 8px;">💛</div>
+      <h2 style="font-size:20px; font-weight:800; color:#fff; margin-bottom:6px;">SUPPORT</h2>
+      <p style="font-size:12.5px; line-height:1.65; color:rgba(255,255,255,.75); margin-bottom:10px;">
+        <b style="color:#fff;">SUPPORT WEBSITE INI DENGAN SUKARELA TANPA PAKSAAN</b><br>
+        (SEMUA FITUR TETAP GRATIS)
+      </p>
+      <div class="donor-tip-box">
+        <div style="font-weight:800; color:#fbbf24; margin-bottom:6px; text-transform:uppercase;">👑 OTOMATIS DAPAT BADGE [DONATUR]!</div>
+        <b>Donasi minimal 2Ribu Rupiah</b><br>
+        Isi donasi sesuai format seperti<br>
+        <code>username: (username)</code><br>
+        <code>email: (email)</code><br><br>
+        jangan sampai salah atau tidak diisi format seperti diatas, jika tidak diisi maka akun kalian tidak mendapatkan role donatur dan hangus, untuk lebih mudah kalian bisa copy dibawah untuk formatnya!
+        <div id="acSupportCopyWrap" class="hidden" style="margin-top:10px;">
+          <button id="btnAcCopyUser" type="button" class="btn btn-secondary btn-sm" style="width:100%;">📋 COPY FORMAT</button>
+        </div>
+      </div>
+      <label class="support-agree-box">
+        <input type="checkbox" id="acSupportAgree" />
+        <span>Dengan mencentang ini menyakan bahwa anda dalam keadaan sadar dan sukarela untuk memberika support ke server ini, dan tidak bisa merefund yang sudah anda kirim!</span>
+      </label>
+      <button id="btnAcSupportNow" type="button" class="btn btn-support" disabled style="width:100%; opacity:0.5;">💛 Support Sekarang</button>
+      <button id="btnAcSupportCancel" type="button" class="btn btn-secondary btn-sm" style="width:100%; margin-top:8px;">Nanti Saja</button>
+    </div>
+  </div>
+
+  <!-- Modal Login / Daftar (Wajib sebelum Support atau Export/Download) -->
+  <div id="ovAuthModalAc" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card support-modal-card" style="text-align:left;">
+      <button id="btnCloseAuthAc" class="btn-close" type="button" style="float:right;" aria-label="Tutup">✕</button>
+      <h2 id="acAuthTitle" style="font-size:19px; font-weight:800; color:#fff; margin-bottom:4px;">🔑 Login Akun ALI</h2>
+      <p id="acAuthSub" style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Silakan Login atau Daftar akun terlebih dahulu untuk melanjutkan Support / Download.</p>
+
+      <div id="acAuthLoginPane">
+        <div class="field" style="margin-bottom:10px;">
+          <label>Username atau Email</label>
+          <input id="acLoginUser" type="text" class="select-input" placeholder="masukkan username / email" />
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label>Password</label>
+          <input id="acLoginPass" type="password" class="select-input" placeholder="password" />
+        </div>
+        <button id="btnAcLoginSubmit" type="button" class="btn btn-primary" style="width:100%;">LOGIN</button>
+        <p style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:12px;">Belum punya akun? <a href="#" id="linkAcToDaftar" style="color:#a78bfa; font-weight:700;">Daftar Sekarang</a></p>
+      </div>
+
+      <div id="acAuthDaftarPane" class="hidden">
+        <div class="field" style="margin-bottom:10px;">
+          <label>Username</label>
+          <input id="acDaftarUser" type="text" class="select-input" placeholder="username (3-24 karakter)" />
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Email</label>
+          <input id="acDaftarEmail" type="email" class="select-input" placeholder="email aktif" />
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label>Password</label>
+          <input id="acDaftarPass" type="password" minlength="6" class="select-input" placeholder="password (min 6 karakter)" />
+        </div>
+        <button id="btnAcDaftarSubmit" type="button" class="btn btn-primary" style="width:100%;">DAFTAR</button>
+        <p style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:12px;">Sudah punya akun? <a href="#" id="linkAcToLogin" style="color:#a78bfa; font-weight:700;">Login</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Screen saat Kembali ke Halaman Utama -->
+  <div id="navLoadOverlay" class="nav-load-overlay" aria-live="polite">
+    <div class="nav-load-box">
+      <div class="nav-load-spinner"></div>
+      <div id="navLoadText" class="nav-load-text">KEMBALI KE HALAMAN UTAMA...</div>
+      <div class="nav-load-sub">Mohon tunggu sebentar...</div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    function goBackToMainMenu() {
+      const ov = document.getElementById('navLoadOverlay');
+      const lt = document.getElementById('navLoadText');
+      if (lt) lt.textContent = 'KEMBALI KE HALAMAN UTAMA...';
+      if (ov) requestAnimationFrame(() => ov.classList.add('show'));
+      setTimeout(() => {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage('ali-go-home', '*');
+        } else {
+          window.location.href = window.location.protocol.startsWith('http') ? '/' : 'index.html';
+        }
+      }, 280);
+    }
+    window.addEventListener('pageshow', () => {
+      const ov = document.getElementById('navLoadOverlay');
+      if (ov) ov.classList.remove('show');
+    });
+  </script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="js/autoclip.js"></script>
+</body>
+</html>

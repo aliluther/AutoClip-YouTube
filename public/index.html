@@ -1,0 +1,4468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALI</title>
+<script src="config.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --accent: #6c5ce7;
+    --accent2: #00d2ff;
+  }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color:#fff;
+    min-height:100vh;
+    background:#0a0a14;
+    position:relative;
+    overflow-x:hidden;
+  }
+  /* ===== background canggih ===== */
+  .bg {
+    position:fixed; inset:0; z-index:-2;
+    background:
+      radial-gradient(ellipse 80% 55% at 20% -10%, rgba(108,92,231,.35), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 85% 10%, rgba(0,210,255,.22), transparent 60%),
+      radial-gradient(ellipse 90% 60% at 50% 110%, rgba(255,0,150,.14), transparent 60%),
+      linear-gradient(180deg,#0a0a14 0%, #101024 50%, #0a0a14 100%);
+  }
+  .bg::after {
+    content:""; position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:48px 48px;
+    mask-image:radial-gradient(ellipse 90% 70% at 50% 30%, #000 30%, transparent 75%);
+  }
+  .glow {
+    position:fixed; z-index:-1; border-radius:50%; filter:blur(110px); opacity:.5;
+    animation:float 14s ease-in-out infinite alternate;
+  }
+  .glow.g1 { width:420px; height:420px; background:#6c5ce7; top:-120px; left:-100px; }
+  .glow.g2 { width:380px; height:380px; background:#00d2ff; top:10%; right:-120px; animation-delay:-6s; }
+  .glow.g3 { width:300px; height:300px; background:#e84393; bottom:-100px; left:35%; animation-delay:-3s; }
+  @keyframes float {
+    from { transform:translateY(0) scale(1); }
+    to   { transform:translateY(60px) scale(1.15); }
+  }
+
+  /* ===== header ===== */
+  header {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:20px 36px;
+    background:rgba(255,255,255,.04);
+    border-bottom:1px solid rgba(255,255,255,.08);
+    backdrop-filter:blur(14px);
+    flex-wrap:wrap; gap:10px;
+  }
+  .clockbox { flex:1; min-width:220px; }
+  .clockbox .jam {
+    font-size:24px; font-weight:700; letter-spacing:1px;
+    font-variant-numeric:tabular-nums;
+    background:linear-gradient(90deg,#a29bfe,#00d2ff);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .clockbox .tgl {
+    font-size:12px; letter-spacing:2px; text-transform:uppercase;
+    color:rgba(255,255,255,.55); margin-top:2px;
+  }
+  .brand {
+    font-size:38px; font-weight:900; letter-spacing:6px; text-align:center;
+    background:linear-gradient(90deg,#fff,#a29bfe 60%,#00d2ff);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 40px rgba(108,92,231,.4);
+  }
+  .auth { flex:1; text-align:right; }
+  .btn {
+    display:inline-block; padding:10px 22px; border-radius:999px;
+    font-size:13px; font-weight:700; letter-spacing:1px; text-decoration:none;
+    margin-left:8px; transition:.2s; cursor:pointer; border:none;
+    background:transparent; color:#fff;
+  }
+  .btn.ghost {
+    color:rgba(255,255,255,.9);
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.24);
+  }
+  .btn.ghost:hover { border-color:rgba(255,255,255,.5); background:rgba(255,255,255,.12); color:#fff; }
+  .btn.solid {
+    background:linear-gradient(90deg,var(--accent),#8e7cf3);
+    box-shadow:0 4px 18px rgba(108,92,231,.45);
+  }
+  .btn.solid:hover { transform:translateY(-2px); box-shadow:0 8px 26px rgba(108,92,231,.6); }
+  .btn.shopee {
+    background:linear-gradient(90deg,#ee4d2d,#ff7337);
+    box-shadow:0 4px 14px rgba(238,77,45,.4); color:#fff;
+  }
+  .btn.shopee:hover { transform:translateY(-2px); box-shadow:0 8px 22px rgba(238,77,45,.55); }
+  .btn.small { padding:7px 14px; font-size:11px; margin:0; }
+
+  .aboutbar { text-align:center; padding:12px 0; }
+  .aboutbar a {
+    color:rgba(255,255,255,.65); font-size:12px; font-weight:600; cursor:pointer;
+    letter-spacing:3px; text-decoration:none; text-transform:uppercase;
+    border-bottom:1px solid transparent; padding-bottom:2px; transition:.2s;
+  }
+  .aboutbar a:hover { color:#fff; border-color:#a29bfe; }
+
+  /* ===== grid kartu ===== */
+  main { max-width:1080px; margin:0 auto; padding:44px 24px 80px; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:26px; }
+  .card {
+    position:relative; min-height:190px;
+    border-radius:20px; padding:28px 22px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; gap:12px; cursor:pointer;
+    text-decoration:none; color:inherit;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.1);
+    backdrop-filter:blur(14px);
+    overflow:hidden;
+    transition:transform .25s, box-shadow .25s, border-color .25s;
+  }
+  .card::before {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(135deg, rgba(255,255,255,.1), transparent 45%);
+    opacity:.6; pointer-events:none;
+  }
+  .card::after {
+    content:""; position:absolute; top:0; left:20%; right:20%; height:2px;
+    background:linear-gradient(90deg,transparent,var(--c,#6c5ce7),transparent);
+  }
+  .card:hover {
+    transform:translateY(-6px);
+    border-color:rgba(255,255,255,.28);
+    box-shadow:0 18px 45px rgba(0,0,0,.5), 0 0 40px var(--glow, rgba(108,92,231,.25));
+  }
+  .icon {
+    width:58px; height:58px; border-radius:16px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px;
+    background:linear-gradient(135deg, var(--c,#6c5ce7), transparent 140%);
+    box-shadow:0 8px 22px var(--glow, rgba(108,92,231,.35));
+  }
+  .card h3 { font-size:17px; font-weight:700; letter-spacing:.4px; line-height:1.35; }
+  .card p { font-size:12.5px; color:rgba(255,255,255,.55); line-height:1.5; max-width:250px; }
+  .badge {
+    font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+    padding:5px 12px; border-radius:999px;
+    color:var(--c,#a29bfe);
+    border:1px solid var(--c,#a29bfe);
+    background:rgba(255,255,255,.03);
+  }
+  .badge.live { color:#00e6a8; border-color:#00e6a8; box-shadow:0 0 12px rgba(0,230,168,.25); }
+
+  /* ===== modal ===== */
+  .overlay {
+    position:fixed; inset:0; z-index:120;
+    background:rgba(5,5,15,.7); backdrop-filter:blur(6px);
+    display:none; align-items:center; justify-content:center; padding:20px;
+  }
+  .overlay.show { display:flex; }
+  .modal {
+    width:100%; max-width:440px; max-height:88vh; overflow-y:auto;
+    background:rgba(20,20,40,.92);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:20px; padding:28px;
+    backdrop-filter:blur(20px);
+    box-shadow:0 30px 80px rgba(0,0,0,.6);
+    animation:pop .25s ease;
+  }
+  .modal.wide { max-width:640px; }
+  @keyframes pop { from{transform:scale(.92); opacity:0;} to{transform:scale(1); opacity:1;} }
+  .modal h2 {
+    font-size:22px; font-weight:800; letter-spacing:.5px; margin-bottom:4px;
+    background:linear-gradient(90deg,#fff,#a29bfe);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .modal .sub { font-size:12.5px; color:rgba(255,255,255,.5); margin-bottom:20px; }
+  .field { margin-bottom:14px; }
+  .field label {
+    display:block; font-size:11px; font-weight:700; letter-spacing:1.5px;
+    text-transform:uppercase; color:rgba(255,255,255,.6); margin-bottom:6px;
+  }
+  .field input {
+    width:100%; padding:12px 14px; border-radius:12px;
+    border:1px solid rgba(255,255,255,.15);
+    background:rgba(255,255,255,.05); color:#fff; font-size:14px;
+    outline:none; transition:.2s;
+  }
+  .field input:focus { border-color:#a29bfe; box-shadow:0 0 0 3px rgba(162,155,254,.15); }
+  .modal .btn-full {
+    width:100%; text-align:center; border:none; cursor:pointer;
+    padding:13px; font-size:14px; margin-top:6px;
+  }
+  .modal .foot { text-align:center; font-size:12.5px; color:rgba(255,255,255,.55); margin-top:16px; }
+  .modal .foot a { color:#a29bfe; font-weight:700; text-decoration:none; cursor:pointer; }
+  .modal .foot a:hover { text-decoration:underline; }
+  .closex {
+    float:right; background:none; border:none; color:rgba(255,255,255,.5);
+    font-size:20px; cursor:pointer; line-height:1;
+  }
+  .closex:hover { color:#fff; }
+
+  /* ===== CUSTOM ALERT: JUAL USAHA MU DISINI ===== */
+  .custom-alert-card {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    background: linear-gradient(160deg, rgba(28, 18, 42, 0.96), rgba(16, 16, 36, 0.98));
+    border: 1px solid rgba(232, 67, 147, 0.45);
+    border-radius: 24px;
+    padding: 32px 26px 26px;
+    text-align: center;
+    backdrop-filter: blur(22px);
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7), 0 0 40px rgba(232, 67, 147, 0.22);
+    animation: pop .28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .custom-alert-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 22%; right: 22%; height: 2px;
+    background: linear-gradient(90deg, transparent, #e84393, #fd79a8, transparent);
+  }
+  .ca-icon-wrap {
+    width: 68px; height: 68px;
+    margin: 0 auto 14px;
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    background: linear-gradient(135deg, rgba(232, 67, 147, 0.28), rgba(108, 92, 231, 0.15));
+    border: 1px solid rgba(232, 67, 147, 0.4);
+    box-shadow: 0 10px 25px rgba(232, 67, 147, 0.25);
+  }
+  .ca-pill {
+    display: inline-block;
+    font-size: 10px; font-weight: 800; letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px; border-radius: 999px;
+    color: #ff76b8;
+    background: rgba(232, 67, 147, 0.14);
+    border: 1px solid rgba(232, 67, 147, 0.4);
+    margin-bottom: 12px;
+  }
+  .ca-title {
+    font-size: 21px; font-weight: 800; color: #fff;
+    margin-bottom: 8px;
+  }
+  .ca-desc {
+    font-size: 13px; line-height: 1.65;
+    color: rgba(255, 255, 255, 0.68);
+    margin-bottom: 20px;
+  }
+  .ca-btn {
+    width: 100%; padding: 13px; border: none; border-radius: 999px;
+    font-size: 13.5px; font-weight: 700; letter-spacing: 0.5px;
+    color: #fff; cursor: pointer;
+    background: linear-gradient(90deg, #e84393, #8e7cf3);
+    box-shadow: 0 6px 22px rgba(232, 67, 147, 0.4);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .ca-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(232, 67, 147, 0.55);
+  }
+
+  /* rakit pc */
+  .pc-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+  .pc-field label {
+    display:block; font-size:10.5px; font-weight:700; letter-spacing:1.5px;
+    text-transform:uppercase; color:rgba(255,255,255,.6); margin-bottom:6px;
+  }
+  .pc-field select {
+    width:100%; padding:10px 12px; border-radius:12px;
+    border:1px solid rgba(255,255,255,.15);
+    background:#1c1c34; color:#fff; font-size:13px; outline:none; cursor:pointer;
+  }
+  .pc-field select:focus { border-color:#a29bfe; }
+  .pc-field select option:disabled { color:#777; }
+  .compat {
+    margin-top:14px; font-size:12px; line-height:1.6; font-weight:600;
+    padding:12px 14px; border-radius:10px; display:none;
+  }
+  .compat.err { display:block; border:1px solid rgba(255,80,80,.5); background:rgba(255,80,80,.08); color:#ff8a8a; }
+  .compat.ok  { display:block; border:1px solid rgba(0,230,168,.4); background:rgba(0,230,168,.06); color:#7cf0cd; }
+  .totalbox {
+    margin-top:18px; padding:16px 18px; border-radius:14px;
+    background:linear-gradient(135deg, rgba(108,92,231,.18), rgba(0,210,255,.1));
+    border:1px solid rgba(162,155,254,.3);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .totalbox .lbl { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.6); }
+  .totalbox .amt { font-size:22px; font-weight:800; font-variant-numeric:tabular-nums;
+    background:linear-gradient(90deg,#a29bfe,#00d2ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .bott { margin-top:20px; padding-top:16px; border-top:1px solid rgba(255,255,255,.1); }
+  .bott h3 { font-size:15px; font-weight:800; letter-spacing:.5px; }
+  .bott .sub2 { font-size:11.5px; color:rgba(255,255,255,.5); margin:4px 0 12px; }
+  .bott .btn-full { margin-top:10px; }
+  .bottres { display:none; margin-top:14px; padding:16px; border-radius:14px;
+    background:rgba(255,255,255,.04); border:1px solid rgba(162,155,254,.3); }
+  .bottres.show { display:block; }
+  .brow { display:flex; justify-content:space-between; align-items:center; padding:7px 0; font-size:13px; }
+  .brow .k { color:rgba(255,255,255,.6); }
+  .brow .v { font-weight:800; font-size:15px; }
+  .brow .v.good { color:#00e6a8; } .brow .v.mid { color:#fdcb6e; } .brow .v.bad { color:#ff8a8a; }
+  .bnote { margin-top:10px; font-size:11.5px; line-height:1.5; color:rgba(255,255,255,.5); }
+  .note {
+    margin-top:12px; font-size:11.5px; line-height:1.55; color:rgba(255,255,255,.45);
+    padding:10px 14px; border-radius:10px; border:1px dashed rgba(255,255,255,.2);
+    background:rgba(253,203,110,.06);
+  }
+
+  /* nota pembelian */
+  .nota-item {
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding:11px 0; border-bottom:1px dashed rgba(255,255,255,.12); font-size:13px;
+  }
+  .nota-item:last-of-type { border-bottom:none; }
+  .nota-item .ni-l { flex:1; min-width:0; }
+  .nota-item .ni-cat { font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:rgba(255,255,255,.4); }
+  .nota-item .ni-name { font-weight:600; margin-top:2px; }
+  .nota-item .ni-price { font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .nota-total {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:14px; padding:14px 16px; border-radius:12px;
+    background:linear-gradient(135deg, rgba(108,92,231,.18), rgba(0,210,255,.1));
+    border:1px solid rgba(162,155,254,.35);
+  }
+  .nota-total .t-lbl { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.6); }
+  .nota-total .t-amt { font-size:20px; font-weight:800; font-variant-numeric:tabular-nums;
+    background:linear-gradient(90deg,#a29bfe,#00d2ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .shopee-row {
+    margin-top:14px; padding:14px 16px; border-radius:12px;
+    background:rgba(238,77,45,.08); border:1px solid rgba(238,77,45,.35);
+    text-align:center;
+  }
+  .shopee-row p { font-size:11.5px; color:rgba(255,255,255,.6); margin-bottom:10px; line-height:1.5; }
+
+  /* Pastikan kontainer full screen menutupi layar tanpa celah header luar */
+  .overlay.full { padding: 0; z-index: 99999; }
+  .overlay.full .fullwrap {
+    width: 100vw; 
+    height: 100vh; 
+    display: flex; 
+    flex-direction: column;
+    background: #0F1115;
+    position: fixed;
+    inset: 0;
+  }
+  .overlay.full iframe {
+    flex: 1; 
+    width: 100%; 
+    height: 100%;
+    border: none; 
+    background: #0F1115;
+  }
+
+  /* ===== popup OBS pilihan ===== */
+  .obsbox {
+    padding:18px; border-radius:14px; margin-bottom:16px;
+    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1);
+  }
+  .obsbox .obs-title { font-size:14.5px; font-weight:800; margin-bottom:8px; }
+  .obslist { margin:0 0 12px 18px; font-size:12.5px; line-height:1.7; color:rgba(255,255,255,.6); }
+  .quotebox {
+    font-style:italic; text-align:center;
+    font-size:14px; line-height:1.9; color:rgba(255,255,255,.85);
+    padding:16px 18px; margin-bottom:22px;
+    border-left:3px solid #a29bfe; border-radius:0 12px 12px 0;
+    background:rgba(162,155,254,.07);
+  }
+
+  /* toast notifikasi (selalu layer paling atas di atas semua modal/menu) */
+  .toast {
+    position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(80px);
+    z-index:2147483647 !important; padding:14px 26px; border-radius:14px;
+    background:rgba(20,20,40,.95); border:1px solid rgba(162,155,254,.4);
+    backdrop-filter:blur(14px); font-size:13.5px; font-weight:600;
+    box-shadow:0 15px 45px rgba(0,0,0,.55);
+    opacity:0; transition:.35s; pointer-events:none; max-width:88vw; text-align:center;
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+  .toast.ok { border-color:rgba(0,230,168,.6); }
+  .toast.warn { border-color:rgba(253,203,110,.6); }
+
+  /* ===== support chat 24/7 ===== */
+  .support-fab {
+    position:fixed; bottom:24px; right:24px; z-index:80;
+    width:60px; height:60px; border-radius:50%; border:none; cursor:pointer;
+    background:linear-gradient(135deg,#6c5ce7,#8e7cf3);
+    box-shadow:0 8px 30px rgba(108,92,231,.55);
+    color:#fff; font-size:24px; transition:.25s;
+  }
+  .support-fab:hover { transform:scale(1.08); }
+  .support-fab::after {
+    content:"24/7"; position:absolute; top:-4px; right:-4px;
+    font-size:8px; font-weight:800; letter-spacing:.5px;
+    background:#00e6a8; color:#04231b; border-radius:999px; padding:3px 6px;
+    box-shadow:0 2px 8px rgba(0,230,168,.5);
+  }
+  /* ===== CHAT ADMIN (USER <-> ADMIN/HELPER) ===== */
+  .chatadmin-fab {
+    position:fixed; bottom:24px; right:96px; z-index:80;
+    width:60px; height:60px; border-radius:50%; border:none; cursor:pointer;
+    background:linear-gradient(135deg,#e84393,#8e7cf3);
+    box-shadow:0 8px 30px rgba(232,67,147,.5);
+    color:#fff; font-size:24px; transition:.25s;
+  }
+  .chatadmin-fab:hover { transform:scale(1.08); }
+  .chatadmin-fab::after {
+    content:"ADMIN"; position:absolute; top:-4px; right:-8px;
+    font-size:8px; font-weight:800; letter-spacing:.5px;
+    background:#fbbf24; color:#3b1d00; border-radius:999px; padding:3px 6px;
+    box-shadow:0 2px 8px rgba(251,191,36,.5);
+  }
+  .chatadmin-fab .ca-badge {
+    position:absolute; top:-6px; left:-6px; min-width:18px; height:18px;
+    padding:0 5px; border-radius:999px; background:#ef4444; color:#fff;
+    font-size:10px; font-weight:800; line-height:18px; text-align:center;
+    box-shadow:0 2px 10px rgba(239,68,68,.6);
+  }
+  .chatadmin-box {
+    position:fixed; bottom:96px; right:24px; z-index:81;
+    width:390px; max-width:calc(100vw - 32px); height:510px;
+    display:none; flex-direction:column;
+    background:rgba(20,20,40,.98); border:1px solid rgba(232,67,147,.35);
+    border-radius:20px; overflow:hidden; backdrop-filter:blur(16px);
+    box-shadow:0 25px 70px rgba(0,0,0,.65);
+  }
+  .chatadmin-box.show { display:flex; animation:pop .25s ease; }
+  .chatadmin-head {
+    display:flex; align-items:center; gap:10px; padding:14px 16px;
+    background:linear-gradient(90deg, rgba(232,67,147,.35), rgba(142,124,243,.22));
+    border-bottom:1px solid rgba(255,255,255,.1);
+  }
+  .chatadmin-head .avatar {
+    width:38px; height:38px; border-radius:50%; flex:none;
+    display:flex; align-items:center; justify-content:center; font-size:18px;
+    background:linear-gradient(135deg,#e84393,#8e7cf3);
+  }
+  .chatadmin-head .ca-title { font-size:14px; font-weight:800; }
+  .chatadmin-head .cstat { font-size:10px; color:#00e6a8; letter-spacing:1px; }
+  .chatadmin-head .closex2 {
+    margin-left:auto; background:none; border:none; color:rgba(255,255,255,.6);
+    font-size:18px; cursor:pointer;
+  }
+  .chatadmin-body { flex:1; display:flex; min-height:0; }
+  .chatadmin-threads {
+    width:138px; flex:none; overflow-y:auto; border-right:1px solid rgba(255,255,255,.08);
+    padding:8px; display:none; flex-direction:column; gap:6px;
+  }
+  .chatadmin-thread {
+    padding:8px 9px; border-radius:10px; cursor:pointer; border:1px solid transparent;
+    background:rgba(255,255,255,.03); text-align:left;
+  }
+  .chatadmin-thread:hover { background:rgba(255,255,255,.07); }
+  .chatadmin-thread.active { background:rgba(232,67,147,.16); border-color:rgba(232,67,147,.45); }
+  .chatadmin-thread.staffroom { background:rgba(245,158,11,.10); border-color:rgba(245,158,11,.35); }
+  .chatadmin-thread.staffroom.active { background:rgba(245,158,11,.22); border-color:rgba(245,158,11,.6); }
+  .chatadmin-thread.staffroom .ct-name { color:#fcd34d; white-space:normal; overflow:visible; text-overflow:clip; line-height:1.35; font-size:11px; }
+  .chatadmin-thread .ct-name { font-size:11.5px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chatadmin-thread .ct-last { font-size:10px; color:rgba(255,255,255,.5); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+  .chatadmin-thread .ct-unread {
+    display:inline-block; min-width:15px; height:15px; padding:0 4px; margin-top:4px;
+    border-radius:999px; background:#ef4444; color:#fff; font-size:9px; font-weight:800; line-height:15px; text-align:center;
+  }
+  .chatadmin-main { flex:1; display:flex; flex-direction:column; min-width:0; }
+  .chatadmin-log { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:9px; }
+  .chatadmin-empty { font-size:12px; line-height:1.65; color:rgba(255,255,255,.6); text-align:center; padding:18px 10px; }
+  .chatadmin-msg { max-width:85%; padding:9px 13px; border-radius:14px; font-size:12.5px; line-height:1.55; word-break:break-word; white-space:pre-wrap; }
+  .chatadmin-msg.user { align-self:flex-start; background:rgba(108,92,231,.18); border:1px solid rgba(162,155,254,.3); border-bottom-left-radius:4px; }
+  .chatadmin-msg.staff { align-self:flex-end; background:linear-gradient(90deg,#e84393,#8e7cf3); border-bottom-right-radius:4px; }
+  .chatadmin-msg.donation { background:rgba(245,158,11,.14); border:1px solid rgba(245,158,11,.4); }
+  .chatadmin-msg .cm-meta { display:block; font-size:9.5px; font-weight:700; letter-spacing:.4px; opacity:.75; margin-bottom:3px; }
+  .chatadmin-input { display:flex; gap:8px; padding:12px; border-top:1px solid rgba(255,255,255,.1); }
+  .chatadmin-input input {
+    flex:1; min-width:0; padding:11px 14px; border-radius:999px; font-size:12.5px;
+    border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.05); color:#fff; outline:none;
+  }
+  .chatadmin-input input:focus { border-color:#e84393; }
+  .chatadmin-input button {
+    width:42px; height:42px; flex:none; border-radius:50%; border:none; cursor:pointer;
+    background:linear-gradient(135deg,#e84393,#8e7cf3); color:#fff; font-size:16px;
+  }
+  .chatadmin-input button:disabled { opacity:.45; cursor:not-allowed; }
+  @media (max-width:520px) {
+    .chatadmin-fab { right:88px; }
+    .chatadmin-box { right:12px; left:12px; width:auto; bottom:92px; height:74vh; }
+    .chatadmin-threads { width:112px; }
+  }
+  .header-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-left:auto; flex:0 0 auto; }
+  header { position:relative; z-index:10; }
+  header .brand { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:2; pointer-events:none; white-space:nowrap; }
+  header .clockbox { flex:1 1 0; }
+  header .header-actions { flex:1 1 0; }
+  .notice-wrap { position:relative; display:inline-flex; z-index:2147483500; }
+  .notice-btn { width:38px; height:38px; border-radius:11px; border:1px solid rgba(162,155,254,.35); background:rgba(162,155,254,.12); color:#fff; cursor:pointer; font-size:18px; position:relative; }
+  .notice-btn::after { content:""; position:absolute; width:7px; height:7px; border-radius:50%; background:#ff5b6e; top:7px; right:7px; box-shadow:0 0 8px #ff5b6e; }
+  .notice-panel { display:none; position:fixed; top:82px; right:24px; width:min(310px, calc(100vw - 28px)); max-height:calc(100vh - 100px); overflow:auto; padding:16px; border-radius:15px; background:rgba(20,20,40,.99); border:1px solid rgba(162,155,254,.4); box-shadow:0 18px 45px rgba(0,0,0,.65); z-index:2147483600 !important; text-align:left; }
+  .notice-panel.show { display:block; animation:pop .2s ease; }
+  .notice-panel h3 { font-size:14px; margin-bottom:8px; color:#fff; text-align:center; }
+  .notice-panel p { font-size:12px; line-height:1.7; color:rgba(255,255,255,.78); margin:0; text-align:left; }
+  .notice-panel .notice-foot { color:#00e6a8; font-weight:700; margin-bottom:0; }
+  .chatbox {
+    position:fixed; bottom:96px; right:24px; z-index:81;
+    width:320px; max-width:calc(100vw - 32px); height:440px;
+    display:none; flex-direction:column;
+    background:rgba(20,20,40,.97); border:1px solid rgba(162,155,254,.35);
+    border-radius:20px; overflow:hidden; backdrop-filter:blur(16px);
+    box-shadow:0 25px 70px rgba(0,0,0,.6);
+  }
+  .chatbox.show { display:flex; animation:pop .25s ease; }
+  .chathead {
+    display:flex; align-items:center; gap:10px; padding:14px 16px;
+    background:linear-gradient(90deg, rgba(108,92,231,.35), rgba(0,210,255,.18));
+    border-bottom:1px solid rgba(255,255,255,.1);
+  }
+  .chathead .avatar {
+    width:38px; height:38px; border-radius:50%; flex:none;
+    display:flex; align-items:center; justify-content:center; font-size:18px;
+    background:linear-gradient(135deg,#6c5ce7,#00d2ff);
+  }
+  .chathead .cname { font-size:14px; font-weight:800; }
+  .chathead .cstat { font-size:10px; color:#00e6a8; letter-spacing:1px; }
+  .chathead .closex2 {
+    margin-left:auto; background:none; border:none; color:rgba(255,255,255,.6);
+    font-size:18px; cursor:pointer;
+  }
+  .chatlog { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:80%; padding:10px 14px; border-radius:14px; font-size:12.5px; line-height:1.55; }
+  .msg.bot { align-self:flex-start; background:rgba(108,92,231,.18); border:1px solid rgba(162,155,254,.3); border-bottom-left-radius:4px; }
+  .msg.user { align-self:flex-end; background:linear-gradient(90deg,#6c5ce7,#8e7cf3); border-bottom-right-radius:4px; }
+  .msg.typing { font-style: italic; color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.05); }
+  .bot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .bot-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(162, 155, 254, 0.5);
+    background: rgba(108, 92, 231, 0.28);
+    color: #e9e7ff;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .bot-action-btn:hover {
+    background: rgba(108, 92, 231, 0.5);
+    border-color: #a29bfe;
+    color: #fff;
+    transform: translateY(-1px);
+  }
+  .bot-soon-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px dashed rgba(251, 191, 36, 0.55);
+    background: rgba(245, 158, 11, 0.14);
+    color: #fde68a;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .chatinput { display:flex; gap:8px; padding:12px; border-top:1px solid rgba(255,255,255,.1); }
+  .chatinput input {
+    flex:1; padding:11px 14px; border-radius:999px; font-size:12.5px;
+    border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.05); color:#fff; outline:none;
+  }
+  .chatinput input:focus { border-color:#a29bfe; }
+  .chatinput button {
+    width:42px; height:42px; flex:none; border-radius:50%; border:none; cursor:pointer;
+    background:linear-gradient(135deg,#6c5ce7,#8e7cf3); color:#fff; font-size:16px;
+  }
+
+  @media (max-width:860px){
+    .grid { grid-template-columns:repeat(2,1fr); }
+    .brand { font-size:30px; }
+  }
+  @media (max-width:560px){
+    .grid { grid-template-columns:1fr; }
+    header { flex-direction:row; text-align:left; align-items:center; padding:14px 16px; gap:8px; }
+    .clockbox { flex:1 1 auto; min-width:0; text-align:left; }
+    .clockbox .jam { font-size:18px; }
+    .clockbox .tgl { font-size:9px; letter-spacing:1px; }
+    .brand { font-size:25px; letter-spacing:3px; }
+    .auth { margin-left:auto; text-align:right; flex:0 0 auto; gap:5px; }
+    .auth .btn { margin:0; padding:8px 10px; font-size:10px; }
+    .notice-btn { width:34px; height:34px; }
+    .pc-grid { grid-template-columns:1fr; }
+    .chatbox { height:60vh; bottom:88px; }
+  }
+
+  /* ===== loading effect ===== */
+  .loadwrap {
+    position:fixed; inset:0; z-index:20000;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(10,10,20,.96); backdrop-filter:blur(6px);
+    opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity .24s ease, visibility .24s ease;
+  }
+  .loadwrap.show { opacity:1; visibility:visible; pointer-events:auto; }
+  .loadbox { text-align:center; }
+  .spinner { width:64px; height:64px; margin:0 auto 20px; border-radius:50%; border:5px solid rgba(162,155,254,.2); border-top-color:#a29bfe; animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .loadtext { font-size:14px; font-weight:700; color:rgba(255,255,255,.85); letter-spacing:1px; }
+  .loadsub { font-size:12px; color:rgba(255,255,255,.45); margin-top:6px; }
+
+  /* ===== testimoni pojok kiri bawah ===== */
+  .testimonial-toast {
+    position:fixed; left:22px; bottom:22px; z-index:70;
+    width:min(370px, calc(100vw - 44px));
+    padding:13px 16px; border-radius:14px;
+    background:rgba(20,20,40,.94);
+    border:1px solid rgba(162,155,254,.38);
+    box-shadow:0 12px 38px rgba(0,0,0,.48), 0 0 24px rgba(108,92,231,.14);
+    backdrop-filter:blur(16px);
+    opacity:0; transform:translateY(14px);
+    transition:opacity .35s ease, transform .35s ease, visibility .35s ease;
+    cursor:pointer;
+  }
+  .testimonial-toast.show { opacity:1; transform:translateY(0); }
+  .testimonial-toast.chat-hidden { opacity:0 !important; visibility:hidden; pointer-events:none !important; transform:translateY(16px) !important; }
+  .testimonial-label {
+    display:flex; align-items:center; gap:7px;
+    color:#a29bfe; font-size:9px; font-weight:800;
+    letter-spacing:1.8px; text-transform:uppercase; margin-bottom:6px;
+  }
+  .testimonial-label span { color:#00e6a8; font-size:12px; }
+  .testimonial-name { font-size:12px; font-weight:800; color:#fff; margin-bottom:3px; }
+  .testimonial-message { font-size:12px; line-height:1.5; color:rgba(255,255,255,.72); }
+  .testi-inline-line {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 24px;
+    color: rgba(255, 255, 255, 0.92);
+    word-break: break-word;
+    text-align: left;
+  }
+  .testi-inline-prefix {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    min-height: 24px;
+    line-height: 24px;
+    vertical-align: top;
+    margin-right: 4px;
+  }
+  .testi-msg-text {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 24px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.92);
+    vertical-align: baseline;
+  }
+  .testi-time {
+    display: inline;
+    margin-left: 6px;
+    font-size: 10px;
+    line-height: 24px;
+    color: rgba(255, 255, 255, 0.45);
+    vertical-align: baseline;
+    white-space: nowrap;
+  }
+  .user-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    line-height: 1;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.26), rgba(59, 130, 246, 0.28));
+    border: 1px solid rgba(34, 211, 238, 0.5);
+    color: #cffafe;
+    vertical-align: middle;
+  }
+  .pinned-chat-box {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(108, 92, 231, 0.22));
+    border: 1px solid rgba(251, 191, 36, 0.52);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    margin-bottom: 10px;
+  }
+  .pinned-chat-tag {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #fbbf24;
+    margin-bottom: 3px;
+  }
+  
+  /* Style bubble untuk popup chat testimoni */
+  .testi-bubble {
+    position: relative;
+    max-width: 92%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    background: rgba(108,92,231,.18);
+    border: 1px solid rgba(162,155,254,.3);
+    align-self: flex-start;
+    text-align: left;
+  }
+  .testi-bubble.has-admin-ctrl {
+    padding-right: 40px;
+  }
+  .dots-wrap.testi-dots-wrap {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    z-index: 6;
+  }
+  .testi-dots-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: none;
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .testi-dots-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+  }
+  .donor-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 20px;
+    line-height: 1;
+    padding: 0 7px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+    color: #1a0d00;
+    box-shadow: 0 2px 10px rgba(245, 158, 11, 0.45);
+    vertical-align: middle;
+  }
+  .testi-bubble.is-donor {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(108, 92, 231, 0.16));
+    border-color: rgba(245, 158, 11, 0.48);
+  }
+  .testimonial-toast.is-donor {
+    border-color: rgba(245, 158, 11, 0.58);
+    box-shadow: 0 12px 38px rgba(0,0,0,.48), 0 0 26px rgba(245, 158, 11, .2);
+  }
+  .donor-tip-box {
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.82);
+    margin-bottom: 12px;
+  }
+  .donor-tip-box code {
+    background: rgba(255, 255, 255, 0.12);
+    padding: 1px 6px;
+    border-radius: 5px;
+    color: #fde68a;
+    font-weight: 700;
+  }
+  @media(max-width:560px) {
+    .testimonial-toast { left:12px; bottom:12px; width:min(340px, calc(100vw - 24px)); }
+  }
+
+  /* ===== PROFILE AVATAR + DROPDOWN MENU ===== */
+  .profile-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    z-index: 2147483645;
+  }
+  .profile-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 11px 5px 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(162, 155, 254, 0.35);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    transition: all 0.18s ease;
+  }
+  .profile-trigger:hover {
+    border-color: rgba(162, 155, 254, 0.7);
+    background: rgba(162, 155, 254, 0.14);
+  }
+  .avatar-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, #6c5ce7, #ff2d55);
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .avatar-circle.sm {
+    width: 22px;
+    height: 22px;
+    font-size: 10px;
+  }
+  .avatar-circle.lg {
+    width: 78px;
+    height: 78px;
+    font-size: 28px;
+    border-width: 2px;
+  }
+  .avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .admin-badge, .creator-badge, .helper-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 20px;
+    line-height: 1;
+    padding: 0 7px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #fff;
+    vertical-align: middle;
+  }
+  .admin-badge {
+    background: linear-gradient(135deg, #8b5cf6, #6c5ce7);
+    box-shadow: 0 2px 10px rgba(139, 92, 246, 0.45);
+  }
+  .creator-badge {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    box-shadow: 0 2px 10px rgba(239, 68, 68, 0.5);
+  }
+  .helper-badge {
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 2px 10px rgba(16, 185, 129, 0.45);
+  }
+  .vip-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 20px;
+    line-height: 1;
+    padding: 0 7px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #082f49;
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    box-shadow: 0 2px 10px rgba(56, 189, 248, 0.45);
+    vertical-align: middle;
+  }
+  .banned-badge, .muted-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 20px;
+    line-height: 1;
+    padding: 0 7px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+  .banned-badge { background: rgba(239,68,68,.24); color: #fca5a5; border: 1px solid rgba(239,68,68,.5); }
+  .muted-badge { background: rgba(245,158,11,.2); color: #fde68a; border: 1px solid rgba(245,158,11,.45); }
+
+  /* ===== CENTRAL PROFILE & BADGE SHOWCASE UI ===== */
+  .modal.profile-xl { max-width: 700px; width: min(700px, 95vw); }
+  .profile-central-grid {
+    display: grid;
+    grid-template-columns: 185px 1fr;
+    gap: 22px;
+    align-items: start;
+    margin-top: 8px;
+  }
+  @media (max-width: 640px) {
+    .profile-central-grid { grid-template-columns: 1fr; }
+  }
+  .prof-photo-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 12px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgba(162,155,254,0.1), rgba(255,255,255,0.03));
+    border: 1px solid rgba(162,155,254,0.22);
+  }
+  .avatar-circle.xl {
+    width: 128px;
+    height: 128px;
+    font-size: 46px;
+    border-width: 3px;
+    border-color: rgba(162,155,254,0.55);
+    box-shadow: 0 12px 32px rgba(108,92,231,0.35);
+  }
+  .badge-showcase-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .badge-fancy-card {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    border: 1px solid rgba(255,255,255,0.22);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+  }
+  .badge-fancy-card.t-admin { background: linear-gradient(135deg, rgba(139,92,246,0.45), rgba(108,92,231,0.28)); border-color: rgba(167,139,250,0.65); color: #ede9fe; }
+  .badge-fancy-card.t-helper { background: linear-gradient(135deg, rgba(16,185,129,0.4), rgba(5,150,105,0.25)); border-color: rgba(52,211,153,0.6); color: #d1fae5; }
+  .badge-fancy-card.t-creator { background: linear-gradient(135deg, rgba(239,68,68,0.45), rgba(220,38,38,0.25)); border-color: rgba(248,113,113,0.6); color: #fee2e2; }
+  .badge-fancy-card.t-donor { background: linear-gradient(135deg, rgba(245,158,11,0.45), rgba(249,115,22,0.28)); border-color: rgba(251,191,36,0.7); color: #fef3c7; }
+  .badge-fancy-card.t-vip { background: linear-gradient(135deg, rgba(56,189,248,0.42), rgba(129,140,248,0.28)); border-color: rgba(56,189,248,0.65); color: #e0f2fe; }
+  .prof-sub-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.09);
+  }
+  .blocked-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 8px;
+  }
+  .blocked-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(239,68,68,0.12);
+    border: 1px solid rgba(239,68,68,0.32);
+    font-size: 11.5px;
+    color: #fecaca;
+  }
+  .blocked-chip button {
+    border: none;
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .blocked-chip button:hover { background: rgba(16,185,129,0.55); }
+  .badge-row-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(162,155,254,0.42);
+    background: rgba(108,92,231,0.2);
+    color: #e0e7ff;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .badge-row-btn:hover { background: rgba(108,92,231,0.42); border-color: #a29bfe; color: #fff; }
+  .badge-assign-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  @media (max-width: 520px) { .badge-assign-grid { grid-template-columns: 1fr; } }
+  .badge-assign-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.04);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .badge-assign-btn:hover { background: rgba(162,155,254,0.16); border-color: rgba(162,155,254,0.5); }
+  .badge-assign-btn.active { border-color: #00e6a8; background: rgba(0,230,168,0.14); }
+  .mute-dur-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .mute-dur-btn {
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(245,158,11,0.4);
+    background: rgba(245,158,11,0.12);
+    color: #fde68a;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+  .mute-dur-btn:hover { background: rgba(245,158,11,0.26); }
+  .chat-mute-banner {
+    padding: 9px 12px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    background: rgba(239,68,68,0.14);
+    border: 1px solid rgba(239,68,68,0.4);
+    color: #fecaca;
+    font-size: 12px;
+    font-weight: 600;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .chat-mute-banner.show { display: flex; }
+  .obs-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .obs-cards-grid .card {
+    padding: 26px 20px;
+    gap: 12px;
+  }
+  .obs-cards-grid .card h3 {
+    font-size: 16px;
+  }
+  @media (max-width: 620px) {
+    .obs-cards-grid { grid-template-columns: 1fr; }
+  }
+  .profile-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 220px;
+    padding: 8px;
+    border-radius: 14px;
+    background: rgba(18, 19, 36, 0.98);
+    border: 1px solid rgba(162, 155, 254, 0.35);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(14px);
+    z-index: 2147483600;
+  }
+  .profile-dropdown.show {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    animation: pop 0.16s ease;
+  }
+  .pdrop-head {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 4px;
+    text-align: left;
+  }
+  .pdrop-head .pd-disp { font-size: 13px; font-weight: 800; color: #fff; }
+  .pdrop-head .pd-user { font-size: 11px; color: rgba(255, 255, 255, 0.5); }
+  .pdrop-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .pdrop-item:hover { background: rgba(162, 155, 254, 0.16); color: #fff; }
+  .pdrop-item.admin-only { color: #93c5fd; }
+  .pdrop-item.danger { color: #fca5a5; }
+  .pdrop-item.danger:hover { background: rgba(239, 68, 68, 0.18); }
+
+  /* ===== MANAGE SERVER ADMIN TABLE & 3-DOT MENU ===== */
+  .modal.xl { max-width: 960px; width: min(960px, 95vw); }
+  .admin-toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .admin-toolbar input {
+    flex: 1;
+    min-width: 180px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .admin-table-wrap {
+    max-height: 55vh;
+    overflow: auto;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    background: rgba(10, 11, 20, 0.65);
+  }
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    text-align: left;
+  }
+  .admin-table th {
+    position: sticky;
+    top: 0;
+    background: #17182c;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 2;
+  }
+  .admin-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    vertical-align: middle;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  .admin-table tr:hover td { background: rgba(255, 255, 255, 0.03); }
+  .user-cell {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .dots-wrap { position: relative; display: inline-block; }
+  .dots-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .dots-btn:hover { background: rgba(162, 155, 254, 0.2); }
+  .dots-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    min-width: 196px;
+    padding: 6px;
+    border-radius: 12px;
+    background: #181a30;
+    border: 1px solid rgba(162, 155, 254, 0.45);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
+    z-index: 50;
+  }
+  .dots-menu.show { display: flex; flex-direction: column; gap: 3px; animation: pop 0.14s ease; }
+  #floatingDotsPortal.dots-menu {
+    position: fixed;
+    z-index: 2147483600;
+    right: auto;
+    top: auto;
+  }
+  .testi-dots-wrap .dots-menu {
+    min-width: 165px;
+    left: 0;
+    right: auto;
+  }
+  .discord-sync-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(88, 101, 242, 0.1);
+    border: 1px solid rgba(88, 101, 242, 0.35);
+    display: none;
+  }
+  .discord-sync-box.show { display: block; }
+  .discord-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  @media (max-width: 640px) { .discord-grid { grid-template-columns: 1fr; } }
+
+/* ===== DISCLAIMER BETA (POPUP KETENTUAN DARI SUPPORT) ===== */
+#ovDisclaimer {
+  z-index: 220;
+}
+.disclaimer-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: linear-gradient(160deg, rgba(40, 26, 60, 0.96), rgba(16, 16, 36, 0.98));
+  border: 1px solid rgba(245, 180, 60, 0.45);
+  border-radius: 22px;
+  padding: 26px 24px 22px;
+  text-align: left;
+  backdrop-filter: blur(22px);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7), 0 0 40px rgba(245, 180, 60, 0.18);
+  animation: pop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.disclaimer-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 22%; right: 22%; height: 2px;
+  background: linear-gradient(90deg, transparent, #f5b73c, #fde68a, #f5b73c, transparent);
+}
+.disclaimer-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.disclaimer-icon {
+  width: 46px; height: 46px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  background: linear-gradient(135deg, rgba(245, 180, 60, 0.28), rgba(124, 58, 237, 0.15));
+  border: 1px solid rgba(245, 180, 60, 0.45);
+  box-shadow: 0 6px 18px rgba(245, 180, 60, 0.25);
+  flex-shrink: 0;
+}
+.disclaimer-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.01em;
+  display: flex; align-items: center; gap: 8px;
+  flex-wrap: wrap;
+}
+.disclaimer-title .beta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(236, 72, 153, 0.18);
+  border: 1px solid rgba(236, 72, 153, 0.5);
+  color: #f472b6;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.disclaimer-list {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.disclaimer-list li {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.78);
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.disclaimer-list li strong {
+  color: #fde68a;
+  font-weight: 800;
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+.disclaimer-list li b {
+  color: #fff;
+  font-weight: 700;
+}
+.disclaimer-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(90deg, #f59e0b, #f97316);
+  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.disclaimer-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(245, 158, 11, 0.55);
+}
+.support-terms-link {
+  display: inline;
+  background: none;
+  border: none;
+  padding: 0;
+  margin-right: 4px;
+  font: inherit;
+  font-weight: 700;
+  color: #38bdf8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 0.18s ease, text-shadow 0.18s ease;
+}
+.support-terms-link:hover {
+  color: #7dd3fc;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="glow g1"></div>
+<div class="glow g2"></div>
+<div class="glow g3"></div>
+
+<header>
+  <div class="clockbox">
+    <div class="jam" id="jam">--:--:-- WIB</div>
+    <div class="tgl" id="tgl">—</div>
+  </div>
+  <div class="brand">ALI</div>
+  <div class="auth header-actions" id="authHeaderBox">
+    <div class="notice-wrap">
+      <button class="notice-btn" onclick="toggleNotice()" aria-label="Buka notifikasi" title="Notifikasi ALI">🔔</button>
+      <div class="notice-panel" id="noticePanel">
+        <h3 id="noticeTitle">Halo, Selamat Datang di Website ALI!👋</h3>
+        <p id="noticeText">Terima kasih sudah mengunjungi server kami, nikmati berbagai fitur di ALI!</p>
+      </div>
+    </div>
+    <span id="guestButtons">
+      <a class="btn ghost" id="registerBtn" onclick="openModal('ovDaftar')">DAFTAR</a>
+      <a class="btn solid" id="loginBtn" onclick="openModal('ovLogin')">LOGIN</a>
+    </span>
+    <span id="userProfileBox" class="profile-wrap" style="display:none;">
+      <button type="button" class="profile-trigger" id="btnProfileTrigger" onclick="toggleProfileMenu(event)" title="Menu Akun">
+        <span class="avatar-circle" id="headerAvatarCircle">?</span>
+        <span id="loggedUsernameDisplay"></span>
+        <span style="opacity:.65; font-size:10px;">▾</span>
+      </button>
+      <div class="profile-dropdown" id="profileDropdown">
+        <div class="pdrop-head">
+          <div class="pd-disp" id="dropDisplayName">User</div>
+          <div class="pd-user" id="dropUsernameTag">@username</div>
+        </div>
+        <button type="button" class="pdrop-item" onclick="openProfileModal()">
+          👤 Cek Profile
+        </button>
+        <button type="button" class="pdrop-item admin-only" id="menuManageServer" style="display:none;" onclick="openManageServer()">
+          🛠️ Manage Server
+        </button>
+        <button type="button" class="pdrop-item danger" onclick="doLogout()">
+          🚪 Logout
+        </button>
+      </div>
+    </span>
+  </div>
+</header>
+
+<div class="aboutbar"><a onclick="openModal('ovAbout')">About Me</a></div>
+
+<main>
+  <div class="grid">
+
+    <a id="cardAutoClipLink" class="card" href="/autoclip.html" onclick="event.preventDefault(); bukaHalaman('MEMBUKA AUTO CLIP...', this.getAttribute('href'));" style="--c:#ff2d55; --glow:rgba(255,45,85,.35)">
+      <div class="icon">✂️</div>
+      <h3>AUTO CLIP</h3>
+      <p>Auto clip momen streamer favorit kalian</p>
+      <span class="badge live">● Live</span>
+    </a>
+
+    <div class="card" onclick="bukaKartu('MEMBUKA OVERLAY & STREAM TOOLS...', () => openModal('ovObs'))" style="--c:#6c5ce7; --glow:rgba(108,92,231,.35)">
+      <div class="icon">🎬</div>
+      <h3>OBS / Steam Overlay Generator</h3>
+      <p>Buat overlay streaming & gaming custom dengan mudah.</p>
+      <span class="badge live">● Live</span>
+    </div>
+
+    <div class="card" onclick="bukaKartu('MEMBUKA KALKULATOR RAKIT PC...', () => openModal('ovRakit'))" style="--c:#00d2ff; --glow:rgba(0,210,255,.3)">
+      <div class="icon">🖥️</div>
+      <h3>Rakit PC</h3>
+      <p>Jasa rakit PC sesuai budget & kebutuhan kamu.</p>
+      <span class="badge live">● Live</span>
+    </div>
+
+    <div class="card" onclick="bukaKartu('MEMBUKA BELI ROCKSTAR GTA V...', () => openModal('ovRockstar'))" style="--c:#00e6a8; --glow:rgba(0,230,168,.25)">
+      <div class="icon">🚗</div>
+      <h3>Beli Rockstar GTA V</h3>
+      <p>Akun rockstar original biar bisa main FiveM.</p>
+      <span class="badge live">● Live</span>
+    </div>
+
+   <div class="card" onclick="bukaKartu('MEMUAT FITUR...', () => bukaSoon('Custom Alert'))" style="--c:#e84393; --glow:rgba(232,67,147,.3)">
+      <div class="icon">🔔</div>
+      <h3>Custom Alert</h3>
+      <p>Buat custom alert HTML dan CSS sesuai keinginanmu dengan mudah.</p>
+      <span class="badge">Coming Soon</span>
+    </div>
+
+    <div class="card" onclick="bukaKartu('MEMUAT FITUR...', () => bukaSoon('Top Up Game Murah'))" style="--c:#fdcb6e; --glow:rgba(253,203,110,.25)">
+      <div class="icon">🎮</div>
+      <h3>Top Up Game Murah</h3>
+      <p>Top up diamond, UC, dan voucher harga termurah.</p>
+      <span class="badge">Coming Soon</span>
+    </div>
+
+    <div class="card" onclick="bukaKartu('MEMUAT FITUR...', () => bukaSoon('Segera Hadir'))" style="--c:#a29bfe; --glow:rgba(162,155,254,.3)">
+      <div class="icon">✨</div>
+      <h3>Segera Hadir</h3>
+      <p>Fitur baru lainnya sedang dalam pengembangan.</p>
+      <span class="badge">Coming Soon</span>
+    </div>
+
+  </div>
+</main>
+
+<!-- ===== POPUP DISCLAIMER BETA (DIBUKA DARI LINK BACA KETENTUAN DI SUPPORT) ===== -->
+<div class="overlay" id="ovDisclaimer">
+  <div class="disclaimer-card">
+    <button class="closex" onclick="closeDisclaimer()" aria-label="Tutup">✕</button>
+    <div class="disclaimer-head">
+      <div class="disclaimer-icon">⚠️</div>
+      <div class="disclaimer-title">
+        Disclaimer
+        <span class="beta-pill">BETA</span>
+      </div>
+    </div>
+    <ul class="disclaimer-list">
+      <li>
+        <strong>DONASI BERSIFAT SUKARELA &amp; TIDAK DAPAT DIKEMBALIKAN</strong>
+        Role 👑 DONATUR adalah bentuk apresiasi untuk dukungan kamu, bukan pembelian produk atau layanan berbayar.
+      </li>
+      <li>
+        <strong>MASIH TAHAP BETA</strong>
+        Masih mungkin terjadi bug, hasil crop/deteksi wajah kurang tepat, render gagal, antrean lambat, atau server sedang maintenance.
+      </li>
+      <li>
+        <strong>FITUR, BATASAN &amp; JUMLAH KLIP</strong>
+        Dapat berubah sewaktu-waktu tanpa pemberitahuan. Simpan/download hasil klip kamu, karena file di server bisa terhapus otomatis.
+      </li>
+      <li>
+        <strong>PERINGATAN</strong>
+        Pastikan kamu punya hak atau izin atas video yang diklip. Segala penggunaan &amp; unggahan ulang hasil klip menjadi tanggung jawab pengguna.
+      </li>
+      <li>
+        <strong>BUG ATAU KIRIM SARAN</strong>
+        Menemukan BUG atau Punya saran? Laporkan ke admin lewat <b>chat admin</b> di <b>halaman utama</b>.
+      </li>
+    </ul>
+    <button type="button" class="disclaimer-btn" onclick="closeDisclaimer()">Saya Mengerti &amp; Lanjut</button>
+  </div>
+</div>
+
+<!-- ===== CUSTOM ALERT: JUAL USAHA MU DISINI ===== -->
+<div class="overlay" id="ovJualUsaha">
+  <div class="custom-alert-card">
+    <button class="closex" onclick="closeModal('ovJualUsaha')">✕</button>
+    <div class="ca-icon-wrap">🛍️</div>
+    <div class="ca-pill">🚧 Coming Soon</div>
+    <h2 class="ca-title">Jual Usaha Mu Disini</h2>
+    <p class="ca-desc">
+      Fitur promosi & lapak usaha di platform <b style="color:#fff;">ALI</b> masih dalam tahap pengembangan.<br><br>
+      Nantikan segera tempat terbaik untuk mempromosikan produk & jasamu! 🚀
+    </p>
+    <button class="ca-btn" onclick="closeModal('ovJualUsaha')">Oke, Siap Ditunggu!</button>
+  </div>
+</div>
+
+<!-- ===== POPUP LOGIN ===== -->
+<div class="overlay" id="ovLogin">
+  <div class="modal">
+    <button class="closex" onclick="closeModal('ovLogin')">✕</button>
+    <h2>Login</h2>
+    <p class="sub">Masuk ke akun ALI kamu (Database Publik)</p>
+    <div class="field"><label>Username atau Email</label><input type="text" id="loginUser" placeholder="masukkan username / email" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn solid btn-full" id="btnLoginSubmit" onclick="doLogin()">LOGIN</button>
+    <p class="foot">Belum punya akun? <a onclick="switchModal('ovLogin','ovDaftar')">Daftar</a></p>
+  </div>
+</div>
+
+<!-- ===== POPUP DAFTAR ===== -->
+<div class="overlay" id="ovDaftar">
+  <div class="modal">
+    <button class="closex" onclick="closeModal('ovDaftar')">✕</button>
+    <h2>Daftar</h2>
+    <p class="sub">Buat akun ALI baru (tersimpan permanen di database server publik)</p>
+    <div class="field"><label>Username</label><input type="text" id="daftarUser" placeholder="username (3-24 karakter)" onkeydown="if(event.key==='Enter')doDaftar()"></div>
+    <div class="field"><label>Email</label><input type="email" id="daftarEmail" placeholder="email aktif" onkeydown="if(event.key==='Enter')doDaftar()"></div>
+    <div class="field"><label>Password</label><input type="password" id="daftarPass" minlength="6" placeholder="password (min 6 karakter)" onkeydown="if(event.key==='Enter')doDaftar()"></div>
+    <button class="btn solid btn-full" id="btnDaftarSubmit" onclick="doDaftar()">DAFTAR</button>
+    <p class="foot">Sudah punya akun? <a onclick="switchModal('ovDaftar','ovLogin')">Login</a></p>
+  </div>
+</div>
+
+<!-- ===== POPUP RAKIT PC ===== -->
+<div class="overlay" id="ovRakit">
+  <div class="modal wide">
+    <button class="closex" onclick="closeModal('ovRakit')">✕</button>
+    <h2>Rakit PC</h2>
+    <p class="sub">Pilih komponen sesuai budget kamu · harga update per November 2026 (pasar Indonesia)</p>
+    <div class="pc-grid">
+      <div class="pc-field"><label>Prosesor</label><select id="cpu" onchange="hitung()">
+        <option value="0">— Pilih prosesor —</option>
+        <option value="2000000" data-socket="LGA1700" data-score="60" data-link="https://s.shopee.co.id/50aYQJXcbK">Intel Core i3-12100F (LGA1700) — Rp 2.000.000</option>
+        <option value="1700000" data-socket="AM4" data-score="70" data-link="https://s.shopee.co.id/3qOb1KG29h">AMD Ryzen 5 5600 (AM4) — Rp 1.700.000</option>
+        <option value="3590000" data-socket="LGA1700" data-score="72" data-link="https://s.shopee.co.id/5fqFDYeIuj">Intel Core i5-12400F (LGA1700) — Rp 3.590.000</option>
+        <option value="3100000" data-socket="AM4" data-score="85" data-link="https://s.shopee.co.id/2gCddHLLq5">AMD Ryzen 7 5700X (AM4) — Rp 3.100.000</option>
+        <option value="3600000" data-socket="LGA1700" data-score="100" data-link="https://s.shopee.co.id/qkzShLsDz">Intel Core i5-13400F (LGA1700) — Rp 3.600.000</option>
+        <option value="2600000" data-socket="AM5" data-score="105" data-link="https://s.shopee.co.id/70Lco2XWi7">AMD Ryzen 5 7600 (AM5) — Rp 2.600.000</option>
+      </select></div>
+      <div class="pc-field"><label>Motherboard</label><select id="mobo" onchange="hitung()">
+        <option value="0">— Pilih motherboard —</option>
+        <option value="1000000" data-socket="AM4" data-mem="ddr4" data-link="https://s.shopee.co.id/9zzENZ8VFF">ASRock A520M (AM4, DDR4) — Rp 1.000.000</option>
+        <option value="1200000" data-socket="LGA1700" data-mem="ddr4" data-link="https://s.shopee.co.id/5Atyci0WOq">MSI H610M PRO (LGA1700, DDR4) — Rp 1.200.000</option>
+        <option value="1800000" data-socket="AM4" data-mem="ddr4" data-link="https://s.shopee.co.id/8Kr0OXoGib">ASUS B550M-K (AM4, DDR4) — Rp 1.800.000</option>
+        <option value="2200000" data-socket="LGA1700" data-mem="ddr4" data-link="https://s.shopee.co.id/2qW3qSDoyP">Gigabyte B660M DS3H (LGA1700, DDR4) — Rp 2.200.000</option>
+        <option value="2400000" data-socket="AM5" data-mem="ddr5" data-link="https://s.shopee.co.id/W894BGWet">MSI B650M PRO (AM5, DDR5) — Rp 2.400.000</option>
+      </select></div>
+      <div class="pc-field"><label>RAM</label><select id="ram" onchange="hitung()">
+        <option value="0">— Pilih RAM —</option>
+        <option value="1100000" data-mem="ddr4" data-link="https://s.shopee.co.id/BVIfelKS4">8GB DDR4 3200MHz — Rp 1.100.000</option>
+        <option value="2780000" data-mem="ddr4" data-link="https://s.shopee.co.id/6AmVoi653a">16GB DDR4 3600MHz — Rp 2.780.000</option>
+        <option value="4850000" data-mem="ddr4" data-link="https://s.shopee.co.id/1qdWenp41d">32GB DDR4 3600MHz — Rp 4.850.000</option>
+        <option value="750000" data-mem="ddr5" disabled>16GB DDR5 5600 — STOK HABIS</option>
+        <option value="10000000" data-mem="ddr5" data-link="https://s.shopee.co.id/8fTqnPx2GK">32GB DDR5 5600 — Rp 10.000.000</option>
+      </select></div>
+      <div class="pc-field"><label>SSD</label><select id="ssd" onchange="hitung()">
+        <option value="0">— Pilih SSD —</option>
+        <option value="800000" disabled>256GB NVMe — STOK HABIS</option>
+        <option value="1600000" data-link="https://s.shopee.co.id/6VPMDWY8Aa">512GB NVMe — Rp 1.600.000</option>
+        <option value="2500000" data-link="https://s.shopee.co.id/qkzT8SZBd">1TB NVMe Gen3 — Rp 2.500.000</option>
+        <option value="3000000" data-link="https://s.shopee.co.id/9fMNzNvMKF">1TB NVMe Gen4 — Rp 3.000.000</option>
+        <option value="4500000" data-link="https://s.shopee.co.id/40i1EzCx9s">2TB NVMe Gen4 — Rp 4.500.000</option>
+      </select></div>
+      <div class="pc-field"><label>Kartu Grafis (GPU)</label><select id="gpu" onchange="hitung()">
+        <option value="0" data-score="10" data-watt="0">Pakai iGPU (tanpa GPU) — Rp 0</option>
+        <option value="5300000" data-score="45" data-watt="130" data-link="https://s.shopee.co.id/5Atyd9fejm">RTX 3050 8GB — Rp 5.300.000</option>
+        <option value="5100000" data-score="65" data-watt="132" disabled>RX 6600 8GB — STOK HABIS</option>
+        <option value="7800000" data-score="75" data-watt="170" data-link="https://s.shopee.co.id/8fTqnbl6iJ">RTX 3060 12GB — Rp 7.800.000</option>
+        <option value="8500000" data-score="85" data-watt="115" disabled>RTX 4060 8GB — STOK HABIS</option>
+        <option value="9000000" data-score="100" data-watt="160" data-link="https://s.shopee.co.id/4VeHq2Kwrz">RTX 4060 Ti 8GB — Rp 9.000.000</option>
+        <option value="10000000" data-score="115" data-watt="145" data-link="https://s.shopee.co.id/3B8uFc6nC4">RTX 5060 8GB — Rp 10.000.000</option>
+      </select></div>
+      <div class="pc-field"><label>Power Supply (PSU)</label><select id="psu" onchange="hitung()">
+        <option value="0">— Pilih PSU —</option>
+        <option value="480000" disabled>450W Standard — STOK HABIS</option>
+        <option value="780000" data-link="https://s.shopee.co.id/AUvUz78J4j">550W 80+ Bronze — Rp 780.000</option>
+        <option value="1600000" data-link="https://s.shopee.co.id/W894lKL2d">650W 80+ Gold — Rp 1.600.000</option>
+        <option value="2000000" data-link="https://s.shopee.co.id/6L5w1VSWdg">750W 80+ Gold — Rp 2.000.000</option>
+      </select></div>
+      <div class="pc-field"><label>Casing</label><select id="casing" onchange="hitung()">
+        <option value="0">— Pilih casing —</option>
+        <option value="300000" disabled>mATX Mini — STOK HABIS</option>
+        <option value="550000" disabled>ATX Mid Tower — STOK HABIS</option>
+        <option value="650000" disabled>ATX Mesh RGB + 4 Fan — STOK HABIS</option>
+      </select></div>
+      <div class="pc-field"><label>Pendingin</label><select id="cooler" onchange="hitung()">
+        <option value="0">Stock cooler — Rp 0</option>
+        <option value="220000" disabled>Air Cooler Tower — STOK HABIS</option>
+        <option value="850000" disabled>AIO Liquid 240mm — STOK HABIS</option>
+      </select></div>
+    </div>
+    <div id="compat" class="compat"></div>
+    <div class="totalbox">
+      <span class="lbl">Total Perkiraan</span>
+      <span class="amt" id="total">Rp 0</span>
+    </div>
+    <div class="bott">
+      <h3>🧮 Kalkulator Bottleneck — FiveM</h3>
+      <p class="sub2">Perkiraan performa & bottleneck berdasarkan CPU + GPU yang kamu pilih di atas.</p>
+      <button class="btn solid btn-full" onclick="cekBottleneck()">CEK BOTTLENECK FIVEM</button>
+      <div class="bottres" id="bottres">
+        <div class="brow"><span class="k">Perkiraan FPS — 1080p (High)</span><span class="v" id="fps1080">—</span></div>
+        <div class="brow"><span class="k">Perkiraan FPS — 1440p (High)</span><span class="v" id="fps1440">—</span></div>
+        <div class="brow"><span class="k">Tingkat Bottleneck</span><span class="v" id="bval">—</span></div>
+        <div class="brow"><span class="k">Komponen penentu (limit)</span><span class="v" id="blimit">—</span></div>
+        <div class="bnote" id="bnote"></div>
+      </div>
+    </div>
+    <div class="note">⚠️ <b>Note:</b> Kemungkinan harga tidak sesuai dengan pasar dikarenakan harga PC saat ini masih tidak menentu. Harga di atas merupakan perkiraan pasar Indonesia per <b>November 2026</b> dan dapat berubah sewaktu-waktu.</div>
+    <button class="btn solid btn-full" onclick="keNota()">LANJUT KE PEMBELIAN →</button>
+  </div>
+</div>
+
+<!-- ===== LOADING OVERLAY ===== -->
+<div class="loadwrap" id="loadOverlay">
+  <div class="loadbox">
+    <div class="spinner"></div>
+    <div class="loadtext" id="loadText">MEMUAT...</div>
+    <div class="loadsub">Mohon tunggu sebentar ya 😊</div>
+  </div>
+</div>
+
+<!-- ===== POPUP PILIHAN OBS / OVERLAY ===== -->
+<div class="overlay" id="ovObs">
+  <div class="modal wide" style="max-width: 740px;">
+    <button class="closex" onclick="closeModal('ovObs')">✕</button>
+    <h2>🎬 Overlay &amp; Stream Tools</h2>
+    <p class="sub">Pilih fitur yang mau kamu pakai</p>
+    <div class="obs-cards-grid">
+      <a id="cardOverlayGenLink" class="card" href="/overlay-generator.html" onclick="event.preventDefault(); bukaHalaman('MEMBUKA OVERLAY MEDIA SOSIAL & SAWERAN...', this.getAttribute('href'));" style="--c:#00d2ff; --glow:rgba(0,210,255,.35);">
+        <div class="icon">🖼️</div>
+        <h3>Overlay Media Sosial &amp; Saweran</h3>
+        <p>Buat tampilan banner media sosial &amp; link saweran untuk menarik perhatian penonton saat live stream.</p>
+        <span class="badge live">● LIVE</span>
+      </a>
+      <a id="cardCreditsGenLink" class="card" href="/credits-generator.html" onclick="event.preventDefault(); bukaHalaman('MEMBUKA OBS STREAM CREDITS GENERATOR...', this.getAttribute('href'));" style="--c:#f59e0b; --glow:rgba(245,158,11,.35);">
+        <div class="icon">🏆</div>
+        <h3>OBS Stream Credits Generator</h3>
+        <p>Munculkan daftar nama Chatters, Donatur, Moderator &amp; penggemar di akhir live stream kamu.</p>
+        <span class="badge live">● LIVE</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== POPUP BELUM TERSEDIA ===== -->
+<div class="overlay" id="ovSoon">
+  <div class="modal" style="max-width:360px; text-align:center;">
+    <button class="closex" onclick="closeModal('ovSoon')">✕</button>
+    <div style="font-size:44px; margin:8px 0 10px;">🚧</div>
+    <h2 style="font-size:18px;">Belum Tersedia</h2>
+    <p class="sub" style="margin-top:8px; margin-bottom:6px;">Fitur SmartStream masih dalam pengembangan.<br>Nantikan update berikutnya ya!</p>
+    <button class="btn solid btn-full" onclick="closeModal('ovSoon'); openModal('ovObs');">Oke, Kembali</button>
+  </div>
+</div>
+
+<!-- ===== POPUP ABOUT ME ===== -->
+<div class="overlay" id="ovAbout">
+  <div class="modal">
+    <button class="closex" onclick="closeModal('ovAbout')">✕</button>
+    <h2>About Me</h2>
+    <p class="sub">Kenalan dulu sama pemiliknya 👋</p>
+    <div class="quotebox">
+      "Saya hanyalah orang biasa yang ga biasa tapi ga biasa biasa amat tapi biasa aja sih ya biasa gitu biasa" 😄
+    </div>
+    <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap;">
+      <a class="btn ghost" onclick="openModal('ovIG')" style="margin:0;">📷 Instagram</a>
+      <a class="btn ghost" href="https://www.tiktok.com" target="_blank" rel="noopener" style="margin:0; text-decoration:none;">🎵 TikTok</a>
+      <a class="btn ghost" href="https://www.youtube.com" target="_blank" rel="noopener" style="margin:0; text-decoration:none;">▶️ YouTube</a>
+    </div>
+    <a class="btn btn-full" href="#" onclick="openSupportModal(); return false;" style="margin-top:14px; text-decoration:none; background:linear-gradient(90deg,#f59e0b,#f97316); box-shadow:0 4px 18px rgba(245,158,11,.4);">💛 Support</a>
+    <button class="btn solid btn-full" style="margin-top:10px;" onclick="switchModal('ovAbout','ovSaran')">✉️ Kirim Saran</button>
+  </div>
+</div>
+
+<!-- ===== POPUP KIRIM SARAN ===== -->
+<div class="overlay" id="ovSaran">
+  <div class="modal">
+    <button class="closex" onclick="closeModal('ovSaran')">✕</button>
+    <h2>✉️ Kritik & Saran</h2>
+    <p class="sub">Pesan terkirim langsung ke owner</p>
+    <form id="formSaran" action="https://formsubmit.co/fajeeinfo@gmail.com" method="POST" onsubmit="return kirimSaran(event)">
+      <input type="hidden" name="_subject" value="Kritik & Saran baru dari website ALI">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_template" value="table">
+      <input type="text" name="nama" placeholder="Nama kamu (boleh samaran)" required style="width:100%; padding:12px 14px; margin-bottom:10px; border-radius:10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.15); color:#fff; font-size:13px; box-sizing:border-box;">
+      <input type="email" name="email" placeholder="Email kamu (untuk dibalas, opsional)" style="width:100%; padding:12px 14px; margin-bottom:10px; border-radius:10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.15); color:#fff; font-size:13px; box-sizing:border-box;">
+      <textarea name="pesan" placeholder="Tulis kritik / saran kamu di sini..." rows="4" required style="width:100%; padding:12px 14px; margin-bottom:14px; border-radius:10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.15); color:#fff; font-size:13px; resize:vertical; box-sizing:border-box;"></textarea>
+      <button type="submit" class="btn solid btn-full">📨 KIRIM SEKARANG</button>
+    </form>
+    <p class="foot" style="margin-top:12px;">Pesan terkirim langsung ke owner 📬</p>
+  </div>
+</div>
+
+<!-- ===== POPUP SUPPORT ===== -->
+<div class="overlay" id="ovSupport">
+  <div class="modal" style="max-width:420px; text-align:center;">
+    <button class="closex" onclick="closeModal('ovSupport')">✕</button>
+    <div style="font-size:44px; margin:8px 0 10px;">💛</div>
+    <h2 style="font-size:20px;">SUPPORT</h2>
+    <p class="sub" style="margin-top:10px; margin-bottom:12px; font-size:12.5px; line-height:1.7; color:rgba(255,255,255,.72); text-align:center;">
+      <b style="color:#fff;">SUPPORT WEBSITE INI DENGAN SUKARELA TANPA PAKSAAN</b><br>
+      (SEMUA FITUR TETAP GRATIS)
+    </p>
+    <div class="donor-tip-box">
+      <div style="font-weight:800; color:#fbbf24; margin-bottom:6px; text-transform:uppercase;">👑 OTOMATIS DAPAT BADGE [DONATUR]!</div>
+      <b>Donasi minimal 2Ribu Rupiah</b><br>
+      Isi donasi sesuai format seperti<br>
+      <code>username: (username)</code><br>
+      <code>email: (email)</code><br><br>
+      jangan sampai salah atau tidak diisi format seperti diatas, jika tidak diisi maka akun kalian tidak mendapatkan role donatur dan hangus, untuk lebih mudah kalian bisa copy dibawah untuk formatnya!
+      <div id="supportCopyUserWrap" style="display:none; margin-top:10px;">
+        <button type="button" class="btn ghost small" style="margin:0; width:100%; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.22); color:rgba(255,255,255,.9);" onclick="copySupportUsernameTag(this)">📋 COPY FORMAT</button>
+      </div>
+    </div>
+    <label style="display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); cursor:pointer; text-align:left; margin-bottom:10px;">
+      <input type="checkbox" id="supportAgree" onchange="toggleSupportIdx()" style="width:16px; height:16px; accent-color:#8e7cf3; cursor:pointer; flex-shrink:0;">
+      <span style="font-size:12px; line-height:1.6; color:rgba(255,255,255,.78);">Dengan mencentang ini menyakan bahwa anda dalam keadaan sadar dan sukarela untuk memberika support ke server ini, dan tidak bisa merefund yang sudah anda kirim!</span>
+    </label>
+    <label style="display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); cursor:pointer; text-align:left; margin-bottom:14px;">
+      <input type="checkbox" id="supportTermsAgree" onchange="toggleSupportIdx()" style="width:16px; height:16px; accent-color:#8e7cf3; cursor:pointer; flex-shrink:0;">
+      <span style="font-size:12px; line-height:1.6; color:rgba(255,255,255,.78);"><button type="button" class="support-terms-link" onclick="event.preventDefault(); event.stopPropagation(); openDisclaimer();">Baca Ketentuan</button> Sebelum melanjutkan support, pastikan kamu sudah memahami kebijakan layanan &amp; status beta server kami.</span>
+    </label>
+    <button id="btnSupportIdx" class="btn btn-full" disabled style="opacity:.5; background:linear-gradient(90deg,#f59e0b,#f97316); box-shadow:0 4px 18px rgba(245,158,11,.4);" onclick="supportNowIdx()">💛 Support Sekarang</button>
+    <button class="btn btn-full" style="margin-top:10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.15); color:rgba(255,255,255,.7);" onclick="closeModal('ovSupport')">Nanti Saja</button>
+  </div>
+</div>
+
+<!-- ===== POPUP CEK PROFILE CENTRAL (FOTO BESAR KIRI + NAMA, USERNAME, BADGE, GANTI PASSWORD, BLOKIR) ===== -->
+<div class="overlay" id="ovProfileModal">
+  <div class="modal profile-xl">
+    <button class="closex" onclick="closeModal('ovProfileModal')">✕</button>
+    <h2>👤 Profile Akun</h2>
+    <p class="sub">Kelola tampilan profile, badge, keamanan password, dan daftar akun yang diblokir</p>
+
+    <div class="profile-central-grid">
+      <!-- KIRI: FOTO PROFILE BESAR -->
+      <div class="prof-photo-col">
+        <div class="avatar-circle xl" id="editAvatarPreview">?</div>
+        <input type="file" id="editAvatarFile" accept="image/*" hidden onchange="handleAvatarFileSelect(event)">
+        <button type="button" class="btn ghost small" style="margin:0; width:100%; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.22); color:rgba(255,255,255,.9);" onclick="document.getElementById('editAvatarFile').click()">📷 Ganti Foto</button>
+        <button type="button" class="btn ghost small" style="margin:0; width:100%; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.16); color:rgba(255,255,255,.72);" onclick="clearAvatarDraft()">🗑️ Hapus Foto</button>
+      </div>
+
+      <!-- KANAN: NAMA, USERNAME PERMANEN, BADGE, GANTI PASSWORD, AKUN DIBLOKIR -->
+      <div>
+        <div class="field" style="margin-bottom:12px;">
+          <label>Nama Profile</label>
+          <input type="text" id="editDisplayName" maxlength="32" placeholder="Nama yang tampil di website & chat public..." oninput="updateEditAvatarPreview()">
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label>Username (Permanen · Tidak Bisa Diubah)</label>
+          <input type="text" id="editImmutableUser" readonly disabled style="opacity:.65; cursor:not-allowed; background:rgba(255,255,255,.03);">
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label>Badge Dimiliki</label>
+          <div class="badge-showcase-grid" id="profBadgeShowcase">
+            <span style="font-size:12px; color:rgba(255,255,255,.45);">Memuat badge...</span>
+          </div>
+        </div>
+
+        <div class="prof-sub-box">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-size:12px; font-weight:800; color:#c7d2fe;">🔐 Ganti Password</span>
+            <button type="button" class="badge-row-btn" onclick="toggleProfilePassSection()" id="btnToggleProfPass">Ubah Password ▾</button>
+          </div>
+          <div id="profPassAccordion" style="display:none; margin-top:12px;">
+            <div class="field" style="margin-bottom:10px;"><label>Password Lama</label><input type="password" id="cpOldPass" placeholder="masukkan password lama"></div>
+            <div class="field" style="margin-bottom:10px;"><label>Password Baru</label><input type="password" id="cpNewPass" minlength="6" placeholder="minimal 6 karakter"></div>
+            <div class="field" style="margin-bottom:10px;"><label>Ulangi Password Baru</label><input type="password" id="cpConfirmPass" minlength="6" placeholder="ketik ulang password baru" onkeydown="if(event.key==='Enter')saveNewPassword()"></div>
+            <button type="button" class="btn ghost small" id="btnSavePassword" style="margin:0; width:100%; border:1px solid rgba(162,155,254,.5); background:rgba(108,92,231,.22); color:#fff;" onclick="saveNewPassword()">🔑 UPDATE PASSWORD</button>
+          </div>
+        </div>
+
+        <div class="prof-sub-box" id="profBlockedWrap">
+          <div style="font-size:12px; font-weight:800; color:#fca5a5;">🚫 Akun yang Diblokir</div>
+          <div id="profBlockedList" class="blocked-chip-list">
+            <span style="font-size:11.5px; color:rgba(255,255,255,.45);">Tidak ada akun yang diblokir.</span>
+          </div>
+        </div>
+
+        <button class="btn solid btn-full" id="btnSaveProfile" style="margin-top:14px;" onclick="saveAccountProfile()">💾 SIMPAN PROFILE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== POPUP USER PROFILE & TAMBAH BADGE (DARI MANAGE SERVER) ===== -->
+<div class="overlay" id="ovUserBadgeModal" style="z-index: 2147483635;">
+  <div class="modal wide" style="max-width:560px;">
+    <button class="closex" onclick="closeModal('ovUserBadgeModal')">✕</button>
+    <h2>🏷️ Profile &amp; Kelola Badge User</h2>
+    <p class="sub">Atur badge atau role yang tampil pada akun tujuan di Chat Public &amp; Profile</p>
+
+    <div class="profile-central-grid" style="grid-template-columns:120px 1fr; gap:16px; margin-bottom:14px;">
+      <div class="prof-photo-col" style="padding:12px;">
+        <div class="avatar-circle xl" id="badgeModalAvatar" style="width:92px; height:92px; font-size:34px;">?</div>
+      </div>
+      <div>
+        <div id="badgeModalDisplay" style="font-size:18px; font-weight:800; color:#fff;">User</div>
+        <div id="badgeModalUsername" style="font-size:12.5px; color:rgba(255,255,255,.55); margin-bottom:10px;">@username</div>
+        <div id="badgeModalMeta" style="font-size:11px; color:rgba(255,255,255,.5); margin-bottom:8px;">—</div>
+        <div class="badge-showcase-grid" id="badgeModalCurrentBadges" style="padding:8px 10px;"></div>
+      </div>
+    </div>
+
+    <div style="font-size:11.5px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:rgba(255,255,255,.65); margin-top:8px;">➕ Tambahkan / Lepas Badge</div>
+    <div class="badge-assign-grid" id="badgeAssignButtons"></div>
+  </div>
+</div>
+
+<!-- ===== POPUP MUTE USER (CHAT PUBLIC: 24 JAM / 1 MINGGU / 1 BULAN) ===== -->
+<div class="overlay" id="ovMuteUser" style="z-index: 2147483642;">
+  <div class="modal" style="max-width:400px;">
+    <button class="closex" onclick="closeModal('ovMuteUser')">✕</button>
+    <h2>🔇 Mute Pengguna</h2>
+    <p class="sub">Pilih durasi mute di Chat Public untuk <b id="muteTargetLabel" style="color:#fde68a;">@user</b></p>
+    <input type="hidden" id="muteTargetUser" value="">
+    <div class="mute-dur-grid">
+      <button type="button" class="mute-dur-btn" onclick="submitMuteUser('24h')">⏰ Mute 24 Jam</button>
+      <button type="button" class="mute-dur-btn" onclick="submitMuteUser('7d')">📅 Mute 1 Minggu (7 Hari)</button>
+      <button type="button" class="mute-dur-btn" onclick="submitMuteUser('30d')">🗓️ Mute 1 Bulan (30 Hari)</button>
+      <button type="button" class="mute-dur-btn" style="border-color:rgba(16,185,129,.45); background:rgba(16,185,129,.12); color:#6ee7b7;" onclick="submitMuteUser('unmute')">🔊 Lepas Mute (Unmute)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== POPUP BANNED USER (3 HARI / 7 HARI / 30 HARI / SELAMANYA) ===== -->
+<div class="overlay" id="ovBanUser" style="z-index: 2147483642;">
+  <div class="modal" style="max-width:410px;">
+    <button class="closex" onclick="closeModal('ovBanUser')">✕</button>
+    <h2>⛔ Banned Pengguna</h2>
+    <p class="sub">Pilih durasi banned akun <b id="banTargetLabel" style="color:#fca5a5;">@user</b> (otomatis logout &amp; semua pesannya di Chat Public terhapus)</p>
+    <input type="hidden" id="banTargetUser" value="">
+    <div class="mute-dur-grid">
+      <button type="button" class="mute-dur-btn" style="border-color:rgba(239,68,68,.4); background:rgba(239,68,68,.12); color:#fecaca;" onclick="submitBanUser('3d')">⏳ Banned 3 Hari</button>
+      <button type="button" class="mute-dur-btn" style="border-color:rgba(239,68,68,.45); background:rgba(239,68,68,.15); color:#fecaca;" onclick="submitBanUser('7d')">📅 Banned 7 Hari</button>
+      <button type="button" class="mute-dur-btn" style="border-color:rgba(239,68,68,.55); background:rgba(239,68,68,.18); color:#fca5a5;" onclick="submitBanUser('30d')">🗓️ Banned 30 Hari</button>
+      <button type="button" class="mute-dur-btn" style="border-color:rgba(220,38,38,.75); background:rgba(220,38,38,.28); color:#fee2e2;" onclick="submitBanUser('permanent')">⛔ Banned Selamanya</button>
+      <button type="button" class="mute-dur-btn" style="border-color:rgba(16,185,129,.45); background:rgba(16,185,129,.12); color:#6ee7b7;" onclick="submitBanUser('unban')">✅ Lepas Banned (Unban)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== POPUP RESET PASSWORD ADMIN ===== -->
+<div class="overlay" id="ovAdminResetPass" style="z-index: 2147483640;">
+  <div class="modal" style="max-width:400px;">
+    <button class="closex" onclick="closeModal('ovAdminResetPass')">✕</button>
+    <h2>🔐 Reset Password Akun</h2>
+    <p class="sub">Atur ulang password baru untuk akun <b id="adminResetTargetLabel" style="color:#00e6a8;">@user</b></p>
+    <input type="hidden" id="adminResetTargetUser" value="">
+    <div class="field"><label>Password Baru</label><input type="password" id="adminResetNewPass" minlength="6" placeholder="minimal 6 karakter"></div>
+    <div class="field"><label>Ulangi Password Baru</label><input type="password" id="adminResetConfirmPass" minlength="6" placeholder="ketik ulang password baru" onkeydown="if(event.key==='Enter')submitAdminResetPass()"></div>
+    <button class="btn solid btn-full" id="btnAdminResetSubmit" onclick="submitAdminResetPass()">🔑 SIMPAN PASSWORD BARU</button>
+  </div>
+</div>
+
+<!-- ===== POPUP MANAGE SERVER (ADMIN ONLY) ===== -->
+<div class="overlay" id="ovManageServer">
+  <div class="modal xl">
+    <button class="closex" onclick="closeModal('ovManageServer')">✕</button>
+    <h2>🛠️ Manage Server</h2>
+    <p class="sub">Panel Admin Kelola akun terdaftar, badge, reset password, dan sinkronisasi Bot Discord</p>
+
+    <div class="admin-toolbar">
+      <input type="text" id="adminSearchInput" placeholder="Cari username, nama profile, email, atau IP..." oninput="renderAdminUsersTable()">
+      <button type="button" class="btn ghost small" style="margin:0;" onclick="loadAdminUsers()">🔄 Refresh</button>
+      <button type="button" class="btn solid small" id="btnDiscordBotToggle" style="margin:0;" onclick="toggleDiscordSyncBox()">🤖 Bot Discord Tako</button>
+    </div>
+
+    <div class="discord-sync-box" id="discordSyncBox">
+      <div style="font-size:12.5px; font-weight:800; color:#c7d2fe;">🤖 Pengaturan Bot Discord (Read Messages Tako.id)</div>
+      <div style="font-size:11px; color:rgba(255,255,255,.65); margin-top:3px;">Isi Bot Token &amp; Channel ID tempat webhook Tako masuk agar website bisa membaca otomatis pesan donasi <code>username: ...</code> minimal Rp 1.000.</div>
+      <div class="discord-grid">
+        <div class="field" style="margin:0;"><label>Discord Bot Token</label><input type="password" id="cfgDiscordBotToken" placeholder="Paste Bot Token Discord..."></div>
+        <div class="field" style="margin:0;"><label>Channel ID Donasi Discord</label><input type="text" id="cfgDiscordChannelId" placeholder="Contoh: 123456789012345678"></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+        <button type="button" class="btn solid small" style="margin:0;" onclick="saveAndSyncDiscordBot()">💾 Simpan &amp; Sync Discord Sekarang</button>
+        <button type="button" class="btn ghost small" style="margin:0;" onclick="syncDiscordNow()">⚡ Sync Channel Sekarang</button>
+      </div>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Akun &amp; Nama Profile</th>
+            <th>Password</th>
+            <th>Email</th>
+            <th>Tgl Daftar</th>
+            <th>IP</th>
+            <th>Role / Badge</th>
+            <th style="text-align:right;">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="adminUsersTbody">
+          <tr><td colspan="7" style="text-align:center; padding:24px; color:rgba(255,255,255,.5);">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== POPUP IG TIDAK TERSEDIA ===== -->
+<div class="overlay" id="ovIG">
+  <div class="modal" style="max-width:360px; text-align:center;">
+    <button class="closex" onclick="closeModal('ovIG')">✕</button>
+    <div style="font-size:44px; margin:8px 0 10px;">📵</div>
+    <h2 style="font-size:18px;">Instagram Tidak Tersedia</h2>
+    <p class="sub" style="margin-top:8px; margin-bottom:6px;">Instagram tidak tersedia untuk saat ini.<br>Nantikan update berikutnya ya!</p>
+    <button class="btn solid btn-full" onclick="closeModal('ovIG')">Oke, Mengerti</button>
+  </div>
+</div>
+
+<!-- ===== POPUP NOTA PEMBELIAN ===== -->
+<div class="overlay" id="ovNota">
+  <div class="modal wide">
+    <button class="closex" onclick="closeModal('ovNota')">✕</button>
+    <h2>Detail Pembelian</h2>
+    <p class="sub">Nota rakitan PC kamu · klik tombol Shopee untuk beli tiap komponen</p>
+    <div id="notaList"></div>
+    <div class="nota-total">
+      <span class="t-lbl">Total Perkiraan</span>
+      <span class="t-amt" id="notaTotal">Rp 0</span>
+    </div>
+    <div class="note" style="margin-top:14px;">⚠️ Harga dapat berubah sewaktu-waktu mengikuti pasar. Pastikan kompatibilitas komponen sudah ✅ sebelum checkout.</div>
+    <div class="shopee-row">
+      <p>🛒 Semua komponen di atas tersedia di Shopee. Klik tombol oranye di samping tiap komponen untuk langsung ke produk, atau beli semuanya satu per satu.</p>
+      <button class="btn shopee btn-full" onclick="beliSemua()">🛒 BELI SEMUA KOMPONEN DI SHOPEE</button>
+      <div id="linkSemuaBox" style="display:none; margin-top:14px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== POPUP BELI ROCKSTAR GTA V ===== -->
+<div class="overlay" id="ovRockstar">
+  <div class="modal" style="max-width:420px;">
+    <button class="closex" onclick="closeModal('ovRockstar')">✕</button>
+    <div style="font-size:44px; text-align:center; margin:8px 0 10px;">🚗🎮</div>
+    <h2 style="font-size:20px; text-align:center;">Beli Rockstar GTA V</h2>
+    <p class="sub" style="text-align:center; margin-top:8px;">Akun Rockstar original biar bisa main FiveM · tersedia di Shopee</p>
+    <div class="note" style="text-align:left; background:rgba(0,230,168,.05); border-color:rgba(0,230,168,.3); color:rgba(255,255,255,.7);">
+      <div style="font-weight:800; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#00e6a8; margin-bottom:6px;">ℹ️ Keterangan</div>
+      <p style="margin:0 0 10px; line-height:1.65;">Seluruh tanggung jawab produk (stok, pengiriman, garansi & keluhan) berada di <b>toko penjual di Shopee</b>. Website ini hanya terkait sebagai <b>afiliasi</b>.</p>
+      <div style="font-weight:800; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#fdcb6e; margin-bottom:6px;">💡 Saran</div>
+      <p style="margin:0; line-height:1.65;">Lebih aman beli <b>lisensi key / redeem kode</b>, lalu masukkan kodenya <b>sendiri ke akun pribadi kamu</b> — jangan share ke siapa pun, supaya akun tetap 100% milik kamu.</p>
+    </div>
+    <a class="btn shopee btn-full" href="https://s.shopee.co.id/W897nABZz" target="_blank" rel="noopener" style="margin-top:16px; text-decoration:none; text-align:center;">🛒 BELI SEKARANG DI SHOPEE →</a>
+    <button class="btn btn-full" style="margin-top:10px; background:rgba(108,92,231,.12); border:1px solid rgba(162,155,254,.4); color:#cfc9ff;" onclick="closeModal('ovRockstar')">Nanti Saja</button>
+  </div>
+</div>
+
+<!-- ===== POPUP ALERT ===== -->
+<div class="overlay" id="ovAlert">
+  <div class="modal" style="max-width:380px; text-align:center;">
+    <button class="closex" onclick="closeModal('ovAlert')">✕</button>
+    <div style="font-size:44px; margin:8px 0 10px;">🔔</div>
+    <h2 style="font-size:19px;" id="alertTitle">Keterangan</h2>
+    <p class="sub" style="margin-top:10px; margin-bottom:6px; font-size:13.5px; line-height:1.7; color:rgba(255,255,255,.75);" id="alertMsg">—</p>
+    <button class="btn solid btn-full" onclick="closeModal('ovAlert')">Oke, Mengerti</button>
+  </div>
+</div>
+
+<!-- ===== POPUP COMING SOON ===== -->
+<div class="overlay" id="ovComing">
+  <div class="modal" style="max-width:360px; text-align:center;">
+    <button class="closex" onclick="closeModal('ovComing')">✕</button>
+    <div style="font-size:44px; margin:8px 0 6px;">🚧</div>
+    <h2 style="font-size:16px;" id="comingName">Top Up Game Murah</h2>
+    <div style="font-size:22px; font-weight:800; margin:2px 0 10px; background:linear-gradient(90deg,#a29bfe,#00d2ff); -webkit-background-clip:text; background-clip:text; color:transparent;">Coming Soon</div>
+    <p class="sub" style="margin-bottom:6px;">Fitur ini masih dalam tahap pengembangan.<br>Sabar ya, nantikan update berikutnya!</p>
+    <button class="btn solid btn-full" onclick="closeModal('ovComing')">Oke, Mengerti</button>
+  </div>
+</div>
+
+<!-- ===== POPUP AUTOCLIP YOUTUBE STUDIO ===== -->
+<div class="overlay full" id="ovAutoClip">
+  <div class="fullwrap">
+    <iframe src="autoclip.html" title="AutoClip YouTube Studio" allow="clipboard-read; clipboard-write; autoplay"></iframe>
+  </div>
+</div>
+
+<!-- ===== POPUP GENERATOR OVERLAY ===== -->
+<div class="overlay full" id="ovGen">
+  <div class="fullwrap">
+    <iframe src="overlay-generator.html" title="OBS Overlay Generator"></iframe>
+  </div>
+</div>
+
+<!-- ===== POPUP COUNTDOWN TIMER ===== -->
+<div class="overlay full" id="ovCount">
+  <div class="fullwrap">
+    <iframe src="count.html" title="OBS Countdown Timer Generator"></iframe>
+  </div>
+</div>
+
+<!-- ===== POPUP CREDITS GENERATOR ===== -->
+<div class="overlay full" id="ovCredits">
+  <div class="fullwrap">
+    <iframe src="credits-generator.html" title="OBS Stream Credits Generator"></iframe>
+  </div>
+</div>
+
+<!-- ===== POPUP FULL CHAT TESTIMONI & KIRIM PESAN ===== -->
+<div class="overlay" id="ovTestimoniChat">
+  <div class="modal wide" style="max-width: 500px; height: 80vh; display: flex; flex-direction: column;">
+    <button class="closex" onclick="closeModal('ovTestimoniChat')">✕</button>
+    <h2>💬 CHAT PUBLIC</h2>
+    <p class="sub">Tolong jaga bahasa kalian dengan benar jika tidak akun atau ip kalian akan terbanned selamanya!</p>
+
+    <!-- Pesan di-pin di paling atas kolom chat -->
+    <div id="pinnedChatContainer" style="display: none;"></div>
+    
+    <!-- Kotak daftar pesan chat testimoni -->
+    <div id="testimoniChatLog" style="flex: 1; overflow-y: auto; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;"></div>
+
+    <!-- Banner status mute otomatis saat akun di-mute -->
+    <div id="chatMuteBanner" class="chat-mute-banner">
+      <span>🔒</span>
+      <span id="chatMuteBannerText">Akun kamu sedang di-mute dan tidak dapat mengirim pesan sementara waktu.</span>
+    </div>
+
+    <!-- Area kirim pesan (wajib login) -->
+    <div style="display: flex; gap: 8px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 12px;">
+      <input type="text" id="inputTestimoniMsg" placeholder="Kirim pesan..." style="flex: 1; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.05); color: #fff; outline: none; font-size: 13px;" onkeydown="if(event.key==='Enter')kirimTestimoniBaru()">
+      <button class="btn solid" id="btnSendTestimoni" onclick="kirimTestimoniBaru()" style="padding: 0 20px; border-radius: 12px;">Kirim</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== WIDGET TESTIMONI POJOK KIRI BAWAH ===== -->
+<div class="testimonial-toast" id="testimonialToast" onclick="bukaPopupTestimoni()" title="Klik untuk lihat & kirim testimoni" aria-live="polite">
+  <div class="testimonial-label"><span>✦</span> CHAT PUBLIC (KLIK DISINI)</div>
+  <div class="testi-inline-line" id="testimonialInlineLine"></div>
+</div>
+
+<!-- ===== SUPPORT CHAT 24/7 (BOT-ALI) ===== -->
+<button class="support-fab" onclick="toggleChat()" title="Support 24/7">💬</button>
+<div class="chatbox" id="chatbox">
+  <div class="chathead">
+    <div class="avatar">🤖</div>
+    <div>
+      <div class="cname">BOT-Ali</div>
+      <div class="cstat">● ONLINE — SUPPORT 24/7</div>
+    </div>
+    <button class="closex2" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chatlog" id="chatlog">
+    <div class="msg bot">Hai! 👋 Aku BOT-Ali, support 24/7. Ada yang bisa dibantu? Tulis aja apapun!</div>
+  </div>
+  <div class="chatinput">
+    <input type="text" id="chatMsg" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter')kirimChat()">
+    <button onclick="kirimChat()">➤</button>
+  </div>
+</div>
+
+<!-- ===== CHAT ADMIN (USER <-> ADMIN/HELPER) ===== -->
+<button class="chatadmin-fab" id="chatAdminFab" onclick="toggleChatAdmin()" title="Chat Admin">
+  🎧<span class="ca-badge" id="chatAdminUnread" style="display:none;">0</span>
+</button>
+<div class="chatadmin-box" id="chatAdminBox">
+  <div class="chatadmin-head">
+    <div class="avatar">🎧</div>
+    <div style="min-width:0;">
+      <div class="ca-title" id="chatAdminHeadTitle">CHAT ADMIN</div>
+      <div class="cstat" id="chatAdminHeadStat">● ADMIN &amp; HELPER ONLINE</div>
+    </div>
+    <button class="closex2" onclick="toggleChatAdmin()">✕</button>
+  </div>
+  <div class="chatadmin-body">
+    <div class="chatadmin-threads" id="chatAdminThreads"></div>
+    <div class="chatadmin-main">
+      <div class="chatadmin-log" id="chatAdminLog">
+        <div class="chatadmin-empty" id="chatAdminEmpty">Hai! 👋 Ini chat langsung ke <b>Admin &amp; Helper</b>. Tulis pesanmu di bawah, tim kami akan membalas secepatnya.</div>
+      </div>
+      <div class="chatadmin-input">
+        <input type="text" id="chatAdminInput" placeholder="Tulis pesan..." maxlength="1000" onkeydown="if(event.key==='Enter')kirimChatAdmin()">
+        <button id="chatAdminSendBtn" onclick="kirimChatAdmin()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* =========================================================
+     1. DATABASE SERVER PUBLIK (SHARED UNTUK SEMUA PENGUNJUNG)
+     ========================================================= */
+  const STORAGE_KEYS = {
+    AUTH_TOKEN: 'ali_auth_token',
+    CURRENT_USER: 'ali_current_user',
+    DISPLAY_NAME: 'ali_display_name',
+    EMAIL: 'ali_email',
+    AVATAR: 'ali_avatar',
+    IS_ADMIN: 'ali_is_admin',
+    IS_DONOR: 'ali_is_donor',
+    IS_CREATOR: 'ali_is_creator',
+    IS_HELPER: 'ali_is_helper',
+    IS_VIP: 'ali_is_vip',
+    MUTED_UNTIL: 'ali_muted_until',
+    MUTED_UNTIL_MS: 'ali_muted_until_ms',
+    BLOCKED_USERS: 'ali_blocked_users',
+    USERS: 'ali_db_users',
+    TESTIMONIALS: 'ali_db_testimonials'
+  };
+
+  const CREATOR_NAMES = new Set([
+    'tuanbuas',
+    'wandahbatubara',
+    'keantk',
+    'nasigang',
+    'lutpahutanan',
+    'juicebubir'
+  ]);
+
+  const API_ORIGIN = (window.ALI_API_BASE ? String(window.ALI_API_BASE).replace(/\/+$/, '') : '') || (window.location.protocol.startsWith('http') ? '' : 'http://localhost:8765');
+
+  // Data default testimoni jika server offline
+  const defaultTestimonials = [
+    { name: 'TuanBuas', message: 'Terima kasih ali, Overlay STREAM kamu sangat berguna!' },
+    { name: 'WandahBatubara', message: 'Semenjak ada website ALI ini. Youtube saya jadi mencapai 20 JUTA SUBS!' },
+    { name: 'KeanTK', message: 'Ini website terkeren seindonesia, Saya kasih ⭐⭐⭐⭐⭐' },
+    { name: 'JuiceBubir', message: 'Looks like I’m done being a musician ever since this website came along, I think I’ll just become a streamer instead!' },
+    { name: 'NasiGang', message: 'Berkat website ini saya jadi streamer NOMOR 1!!!' },
+    { name: 'LutpaHutanan', message: 'keren banget kamu ALI!!' }
+  ];
+
+  let testimonials = [...defaultTestimonials];
+  let adminUsersCache = [];
+  let draftAvatarDataUrl = '';
+  let activeBadgeTargetUsername = '';
+  let lastTestimonialsSig = '';
+  let supportBurstUntil = 0;
+
+  function getAuthToken() {
+    return localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN) || '';
+  }
+
+  function getCurrentUser() {
+    return localStorage.getItem(STORAGE_KEYS.CURRENT_USER) || '';
+  }
+
+  function getCurrentDisplayName() {
+    return localStorage.getItem(STORAGE_KEYS.DISPLAY_NAME) || getCurrentUser();
+  }
+
+  function getCurrentAvatar() {
+    return localStorage.getItem(STORAGE_KEYS.AVATAR) || '';
+  }
+
+  function getCurrentIsAdmin() {
+    return localStorage.getItem(STORAGE_KEYS.IS_ADMIN) === '1';
+  }
+
+  function getCurrentIsDonor() {
+    return localStorage.getItem(STORAGE_KEYS.IS_DONOR) === '1';
+  }
+
+  function getCurrentIsCreator() {
+    const u = getCurrentUser().trim().toLowerCase();
+    return localStorage.getItem(STORAGE_KEYS.IS_CREATOR) === '1' || CREATOR_NAMES.has(u);
+  }
+
+  function getCurrentIsHelper() {
+    return localStorage.getItem(STORAGE_KEYS.IS_HELPER) === '1';
+  }
+
+  function getCurrentIsVip() {
+    return localStorage.getItem(STORAGE_KEYS.IS_VIP) === '1';
+  }
+
+  function getCurrentMutedUntil() {
+    return localStorage.getItem(STORAGE_KEYS.MUTED_UNTIL) || '';
+  }
+
+  function getCurrentMuteEndMs() {
+    const rawMs = Number(localStorage.getItem(STORAGE_KEYS.MUTED_UNTIL_MS) || '0');
+    if (Number.isFinite(rawMs) && rawMs > 0) return rawMs;
+    const iso = getCurrentMutedUntil();
+    if (!iso) return 0;
+    const t = Date.parse(iso);
+    return Number.isFinite(t) ? t : 0;
+  }
+
+  function getCurrentMuteRemainingMs() {
+    const endMs = getCurrentMuteEndMs();
+    return endMs > Date.now() ? (endMs - Date.now()) : 0;
+  }
+
+  function formatMuteDurationLabel(remMs) {
+    if (remMs <= 0) return '';
+    const totalMins = Math.ceil(remMs / 60000);
+    const days = Math.floor(totalMins / (60 * 24));
+    const hrs = Math.floor((totalMins % (60 * 24)) / 60);
+    const mins = totalMins % 60;
+    if (days >= 1) return hrs > 0 ? `${days} hari ${hrs} jam` : `${days} hari`;
+    if (hrs >= 1) return mins > 0 ? `${hrs} jam ${mins} menit` : `${hrs} jam`;
+    return `${Math.max(1, mins)} menit`;
+  }
+
+  function getBlockedUsersList() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.BLOCKED_USERS) || '[]');
+      return Array.isArray(raw) ? raw.map(x => String(x).trim().toLowerCase()).filter(Boolean) : [];
+    } catch { return []; }
+  }
+
+  function isUserBlocked(uname) {
+    const low = String(uname || '').trim().toLowerCase();
+    if (!low) return false;
+    return getBlockedUsersList().includes(low);
+  }
+
+  function getCurrentEmail() {
+    return localStorage.getItem(STORAGE_KEYS.EMAIL) || '';
+  }
+
+  function renderAvatarHtml(avatarUrl, nameStr, extraClass = '') {
+    const initial = escapeHtml((String(nameStr || '?').trim().charAt(0) || '?').toUpperCase());
+    if (avatarUrl && avatarUrl.startsWith('data:image/')) {
+      return `<span class="avatar-circle ${extraClass}"><img src="${avatarUrl}" alt="${escapeHtml(nameStr)}"></span>`;
+    }
+    return `<span class="avatar-circle ${extraClass}">${initial}</span>`;
+  }
+
+  function buildFancyBadgeShowcaseHtml(u) {
+    const list = [];
+    if (u.isAdmin) list.push(`<span class="badge-fancy-card t-admin">🛡️ ADMIN</span>`);
+    if (u.isHelper) list.push(`<span class="badge-fancy-card t-helper">🤝 HELPER</span>`);
+    if (u.isCreator) list.push(`<span class="badge-fancy-card t-creator">🎬 CREATOR</span>`);
+    if (u.isDonor) list.push(`<span class="badge-fancy-card t-donor">👑 DONATUR</span>`);
+    if (u.isVip) list.push(`<span class="badge-fancy-card t-vip">💎 VIP</span>`);
+    if (list.length === 0) {
+      return `<span style="font-size:12px; color:rgba(255,255,255,.48);">User Member (Belum ada badge khusus)</span>`;
+    }
+    return list.join('');
+  }
+
+  function setAuthSession(token, userObj) {
+    const hadUser = !!getCurrentUser();
+    const prevDonor = getCurrentIsDonor();
+    if (token && userObj && userObj.username) {
+      localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token);
+      localStorage.setItem(STORAGE_KEYS.CURRENT_USER, userObj.username);
+      localStorage.setItem(STORAGE_KEYS.DISPLAY_NAME, userObj.displayName || userObj.username);
+      if (typeof userObj.email === 'string' && userObj.email) {
+        localStorage.setItem(STORAGE_KEYS.EMAIL, userObj.email);
+      }
+      localStorage.setItem(STORAGE_KEYS.AVATAR, userObj.avatar || '');
+      localStorage.setItem(STORAGE_KEYS.IS_ADMIN, userObj.isAdmin ? '1' : '0');
+      localStorage.setItem(STORAGE_KEYS.IS_DONOR, userObj.isDonor ? '1' : '0');
+      localStorage.setItem(STORAGE_KEYS.IS_CREATOR, userObj.isCreator ? '1' : '0');
+      localStorage.setItem(STORAGE_KEYS.IS_HELPER, userObj.isHelper ? '1' : '0');
+      localStorage.setItem(STORAGE_KEYS.IS_VIP, userObj.isVip ? '1' : '0');
+      localStorage.setItem(STORAGE_KEYS.MUTED_UNTIL, userObj.mutedUntil || '');
+      const msVal = Number(userObj.mutedUntilMs || 0) || (userObj.mutedUntil ? Date.parse(userObj.mutedUntil) : 0) || 0;
+      localStorage.setItem(STORAGE_KEYS.MUTED_UNTIL_MS, msVal > 0 ? String(msVal) : '0');
+      if (Array.isArray(userObj.blockedUsers)) {
+        localStorage.setItem(STORAGE_KEYS.BLOCKED_USERS, JSON.stringify(userObj.blockedUsers));
+      }
+      if (hadUser && !prevDonor && userObj.isDonor) {
+        toast('👑 Support diterima! Badge DONATUR kamu otomatis aktif!', 'ok');
+      }
+    } else {
+      localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+      localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+      localStorage.removeItem(STORAGE_KEYS.DISPLAY_NAME);
+      localStorage.removeItem(STORAGE_KEYS.EMAIL);
+      localStorage.removeItem(STORAGE_KEYS.AVATAR);
+      localStorage.removeItem(STORAGE_KEYS.IS_ADMIN);
+      localStorage.removeItem(STORAGE_KEYS.IS_DONOR);
+      localStorage.removeItem(STORAGE_KEYS.IS_CREATOR);
+      localStorage.removeItem(STORAGE_KEYS.IS_HELPER);
+      localStorage.removeItem(STORAGE_KEYS.IS_VIP);
+      localStorage.removeItem(STORAGE_KEYS.MUTED_UNTIL);
+      localStorage.removeItem(STORAGE_KEYS.MUTED_UNTIL_MS);
+      localStorage.removeItem(STORAGE_KEYS.BLOCKED_USERS);
+    }
+    updateAuthUI();
+    syncChatMuteState();
+    renderProfileModalDynamicData();
+  }
+
+  function updateAuthUI() {
+    const user = getCurrentUser();
+    const disp = getCurrentDisplayName();
+    const avatar = getCurrentAvatar();
+    const isAdmin = getCurrentIsAdmin();
+    const isHelper = getCurrentIsHelper();
+
+    const guestBox = document.getElementById('guestButtons');
+    const profileBox = document.getElementById('userProfileBox');
+    const nameDisplay = document.getElementById('loggedUsernameDisplay');
+    const headerAv = document.getElementById('headerAvatarCircle');
+    const dropDisp = document.getElementById('dropDisplayName');
+    const dropUser = document.getElementById('dropUsernameTag');
+    const adminBtn = document.getElementById('menuManageServer');
+
+    if (user) {
+      guestBox.style.display = 'none';
+      profileBox.style.display = 'inline-flex';
+
+      if (headerAv) {
+        if (avatar && avatar.startsWith('data:image/')) {
+          headerAv.innerHTML = `<img src="${avatar}" alt="${escapeHtml(disp)}">`;
+        } else {
+          headerAv.textContent = (disp.charAt(0) || user.charAt(0) || '?').toUpperCase();
+        }
+      }
+
+      // Di profile pojok kanan atas: jangan tampilkan role/badge, cukup di Chat Public & Cek Profile!
+      nameDisplay.textContent = disp;
+
+      if (dropDisp) dropDisp.textContent = disp;
+      if (dropUser) dropUser.textContent = '@' + user;
+      if (adminBtn) adminBtn.style.display = (isAdmin || isHelper) ? 'flex' : 'none';
+    } else {
+      guestBox.style.display = 'inline';
+      profileBox.style.display = 'none';
+      nameDisplay.textContent = '';
+      const dd = document.getElementById('profileDropdown');
+      if (dd) dd.classList.remove('show');
+    }
+    if (typeof renderTestimoniChatLog === 'function') renderTestimoniChatLog(false);
+  }
+
+  function toggleProfileMenu(e) {
+    if (e) e.stopPropagation();
+    const dd = document.getElementById('profileDropdown');
+    if (dd) dd.classList.toggle('show');
+  }
+
+  document.addEventListener('click', function(e) {
+    const pWrap = document.getElementById('userProfileBox');
+    const dd = document.getElementById('profileDropdown');
+    if (pWrap && dd && !pWrap.contains(e.target)) dd.classList.remove('show');
+    if (!e.target.closest('.dots-wrap')) {
+      document.querySelectorAll('.dots-menu.show').forEach(m => m.classList.remove('show'));
+      const p = document.getElementById('floatingDotsPortal');
+      if (p) p.classList.remove('show');
+    }
+  });
+
+  async function syncSessionWithServer() {
+    const tok = getAuthToken();
+    if (!tok) {
+      setAuthSession('', null);
+      return;
+    }
+    try {
+      const res = await fetch(API_ORIGIN + '/api/auth/me', {
+        headers: { 'Authorization': 'Bearer ' + tok },
+        cache: 'no-store'
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.ok && data.username) {
+          setAuthSession(tok, data);
+          return;
+        }
+      }
+      if (res.status === 403) {
+        let errObj = null;
+        try { errObj = await res.json(); } catch {}
+        setAuthSession('', null);
+        closeModal('ovProfileModal');
+        closeModal('ovManageServer');
+        closeModal('ovSupport');
+        closeModal('ovTestimoniChat');
+        const msg = (errObj && errObj.error) ? errObj.error : 'Akun kamu telah terbanned!';
+        showAlert('AKUN TERBANNED', '⛔ ' + msg + ' Kamu otomatis dikeluarkan.', 'warn');
+        toast('⛔ ' + msg, 'warn');
+        return;
+      }
+      if (res.status === 401) {
+        setAuthSession('', null);
+      }
+    } catch {
+      updateAuthUI();
+    }
+  }
+
+  /* ===== CEK PROFILE CENTRAL (FOTO KIRI BESAR, NAMA, USERNAME, BADGE, PASSWORD, BLOKIR) ===== */
+  function openProfileModal(expandPass = false) {
+    const dd = document.getElementById('profileDropdown');
+    if (dd) dd.classList.remove('show');
+    const user = getCurrentUser();
+    if (!user) {
+      openModal('ovLogin');
+      return;
+    }
+    const immEl = document.getElementById('editImmutableUser');
+    if (immEl) immEl.value = '@' + user;
+    document.getElementById('editDisplayName').value = getCurrentDisplayName();
+    draftAvatarDataUrl = getCurrentAvatar();
+    updateEditAvatarPreview();
+
+    document.getElementById('cpOldPass').value = '';
+    document.getElementById('cpNewPass').value = '';
+    document.getElementById('cpConfirmPass').value = '';
+    const passAcc = document.getElementById('profPassAccordion');
+    const passBtn = document.getElementById('btnToggleProfPass');
+    if (passAcc) passAcc.style.display = expandPass ? 'block' : 'none';
+    if (passBtn) passBtn.textContent = expandPass ? 'Tutup ▴' : 'Ubah Password ▾';
+
+    renderProfileModalDynamicData();
+    openModal('ovProfileModal');
+  }
+  function openEditAccount() { openProfileModal(false); }
+  function openChangePassword() { openProfileModal(true); }
+
+  function toggleProfilePassSection() {
+    const acc = document.getElementById('profPassAccordion');
+    const btn = document.getElementById('btnToggleProfPass');
+    if (!acc) return;
+    const isOpen = acc.style.display === 'block';
+    acc.style.display = isOpen ? 'none' : 'block';
+    if (btn) btn.textContent = isOpen ? 'Ubah Password ▾' : 'Tutup ▴';
+  }
+
+  function renderProfileModalDynamicData() {
+    const showcase = document.getElementById('profBadgeShowcase');
+    if (showcase) {
+      showcase.innerHTML = buildFancyBadgeShowcaseHtml({
+        isAdmin: getCurrentIsAdmin(),
+        isHelper: getCurrentIsHelper(),
+        isCreator: getCurrentIsCreator(),
+        isDonor: getCurrentIsDonor(),
+        isVip: getCurrentIsVip()
+      });
+    }
+    const blkList = document.getElementById('profBlockedList');
+    if (blkList) {
+      const blocked = getBlockedUsersList();
+      if (!blocked.length) {
+        blkList.innerHTML = '<span style="font-size:11.5px; color:rgba(255,255,255,.45);">Tidak ada akun yang diblokir.</span>';
+      } else {
+        blkList.innerHTML = blocked.map(bu => `
+          <span class="blocked-chip">
+            <span>@${escapeHtml(bu)}</span>
+            <button type="button" onclick="toggleBlockUser('${escapeHtml(bu)}', false)">🔓 Buka Blokir</button>
+          </span>
+        `).join('');
+      }
+    }
+  }
+
+  function updateEditAvatarPreview() {
+    const prev = document.getElementById('editAvatarPreview');
+    const disp = document.getElementById('editDisplayName').value.trim() || getCurrentDisplayName() || '?';
+    if (!prev) return;
+    if (draftAvatarDataUrl && draftAvatarDataUrl.startsWith('data:image/')) {
+      prev.innerHTML = `<img src="${draftAvatarDataUrl}" alt="Preview">`;
+    } else {
+      prev.textContent = disp.charAt(0).toUpperCase();
+    }
+  }
+
+  function clearAvatarDraft() {
+    draftAvatarDataUrl = '';
+    updateEditAvatarPreview();
+  }
+
+  function handleAvatarFileSelect(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = 220;
+        c.height = 220;
+        const ctx = c.getContext('2d');
+        const size = Math.min(img.width, img.height);
+        const sx = (img.width - size) / 2;
+        const sy = (img.height - size) / 2;
+        ctx.drawImage(img, sx, sy, size, size, 0, 0, 220, 220);
+        draftAvatarDataUrl = c.toDataURL('image/jpeg', 0.86);
+        updateEditAvatarPreview();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function saveAccountProfile() {
+    const tok = getAuthToken();
+    const disp = document.getElementById('editDisplayName').value.trim();
+    if (!disp) { toast('⚠️ Nama profile tidak boleh kosong!', 'warn'); return; }
+    const btn = document.getElementById('btnSaveProfile');
+    btn.disabled = true; btn.textContent = 'MENYIMPAN...';
+    try {
+      const res = await fetch(API_ORIGIN + '/api/account/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({ displayName: disp, avatar: draftAvatarDataUrl })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        toast('⚠️ ' + (data.error || 'Gagal menyimpan profile.'), 'warn');
+        return;
+      }
+      setAuthSession(tok, data);
+      if (Array.isArray(data.testimonials)) {
+        testimonials = data.testimonials;
+        renderTestimoniChatLog(false);
+      }
+      closeModal('ovProfileModal');
+      toast('✅ Profile berhasil disimpan!', 'ok');
+    } catch {
+      toast('⚠️ Gagal terhubung ke server.', 'warn');
+    } finally {
+      btn.disabled = false; btn.textContent = '💾 SIMPAN PROFILE';
+    }
+  }
+
+  async function saveNewPassword() {
+    const tok = getAuthToken();
+    const oldPassword = document.getElementById('cpOldPass').value;
+    const newPassword = document.getElementById('cpNewPass').value;
+    const confirm = document.getElementById('cpConfirmPass').value;
+    if (!oldPassword || !newPassword) { toast('⚠️ Semua kolom password wajib diisi!', 'warn'); return; }
+    if (newPassword.length < 6) { toast('⚠️ Password baru minimal 6 karakter!', 'warn'); return; }
+    if (newPassword !== confirm) { toast('⚠️ Konfirmasi password baru tidak cocok!', 'warn'); return; }
+
+    const btn = document.getElementById('btnSavePassword');
+    btn.disabled = true; btn.textContent = 'MENYIMPAN...';
+    try {
+      const res = await fetch(API_ORIGIN + '/api/account/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({ oldPassword, newPassword })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        toast('⚠️ ' + (data.error || 'Gagal mengganti password.'), 'warn');
+        return;
+      }
+      document.getElementById('cpOldPass').value = '';
+      document.getElementById('cpNewPass').value = '';
+      document.getElementById('cpConfirmPass').value = '';
+      toggleProfilePassSection();
+      toast('✅ Password berhasil diganti!', 'ok');
+    } catch {
+      toast('⚠️ Gagal terhubung ke server.', 'warn');
+    } finally {
+      btn.disabled = false; btn.textContent = '🔑 UPDATE PASSWORD';
+    }
+  }
+
+  /* ===== MANAGE SERVER (ADMIN & HELPER) ===== */
+  function openManageServer() {
+    const dd = document.getElementById('profileDropdown');
+    if (dd) dd.classList.remove('show');
+    const isAdm = getCurrentIsAdmin();
+    const isHlp = getCurrentIsHelper();
+    if (!isAdm && !isHlp) {
+      toast('⚠️ Khusus Admin / Helper!', 'warn');
+      return;
+    }
+    const discordBtn = document.getElementById('btnDiscordBotToggle');
+    const discordBox = document.getElementById('discordSyncBox');
+    if (discordBtn) discordBtn.style.display = isAdm ? 'inline-block' : 'none';
+    if (discordBox && !isAdm) discordBox.classList.remove('show');
+    openModal('ovManageServer');
+    loadAdminUsers();
+  }
+
+  function toggleDiscordSyncBox() {
+    document.getElementById('discordSyncBox').classList.toggle('show');
+  }
+
+  async function loadAdminUsers() {
+    const tok = getAuthToken();
+    const tbody = document.getElementById('adminUsersTbody');
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:rgba(255,255,255,.5);">Memuat database akun...</td></tr>';
+    try {
+      const res = await fetch(API_ORIGIN + '/api/admin/users', {
+        headers: { 'Authorization': 'Bearer ' + tok },
+        cache: 'no-store'
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:#fca5a5;">${escapeHtml(data.error || 'Gagal memuat data.')}</td></tr>`;
+        return;
+      }
+      adminUsersCache = data.users || [];
+      if (data.discordChannel) {
+        document.getElementById('cfgDiscordChannelId').value = data.discordChannel;
+      }
+      renderAdminUsersTable();
+    } catch {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:#fca5a5;">Server tidak terjangkau.</td></tr>';
+    }
+  }
+
+  function formatDateShort(iso) {
+    if (!iso) return '-';
+    try {
+      const d = new Date(iso);
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' +
+        d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    } catch { return iso; }
+  }
+
+  function renderAdminUsersTable() {
+    const tbody = document.getElementById('adminUsersTbody');
+    const q = (document.getElementById('adminSearchInput').value || '').trim().toLowerCase();
+    const filtered = adminUsersCache.filter(u =>
+      !q ||
+      (u.username || '').toLowerCase().includes(q) ||
+      (u.displayName || '').toLowerCase().includes(q) ||
+      (u.email || '').toLowerCase().includes(q) ||
+      (u.registeredIp || '').toLowerCase().includes(q)
+    );
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:rgba(255,255,255,.45);">Tidak ada akun yang cocok.</td></tr>';
+      return;
+    }
+
+    const viewerIsAdm = getCurrentIsAdmin();
+    tbody.innerHTML = filtered.map((u, idx) => {
+      const mutedActive = !!(u.mutedUntil && new Date(u.mutedUntil).getTime() > Date.now());
+      const roleBadges =
+        (u.isAdmin ? '<span class="admin-badge">🛡️ ADMIN</span> ' : '') +
+        (u.isHelper ? '<span class="helper-badge">🤝 HELPER</span> ' : '') +
+        (u.isCreator ? '<span class="creator-badge">🎬 CREATOR</span> ' : '') +
+        (u.isDonor ? '<span class="donor-badge">👑 DONATUR</span> ' : '') +
+        (u.isVip ? '<span class="vip-badge">💎 VIP</span> ' : '') +
+        (u.isBanned ? '<span class="banned-badge">⛔ BANNED</span> ' : '') +
+        (mutedActive ? '<span class="muted-badge">🔇 MUTED</span> ' : '') +
+        (!u.isAdmin && !u.isHelper && !u.isCreator && !u.isDonor && !u.isVip && !u.isBanned ? '<span style="opacity:.5;">User Biasa</span>' : '');
+
+      const targetIsAdm = !!(u.isAdmin || (u.username || '').toLowerCase() === 'aliluther');
+      const hideActionsForHelper = !viewerIsAdm && targetIsAdm;
+
+      const resetPassBtn = viewerIsAdm
+        ? `<button type="button" class="pdrop-item" onclick="adminResetUserPass('${escapeHtml(u.username)}')">🔑 Reset Password</button>`
+        : '';
+      const unmuteBtn = (mutedActive && !hideActionsForHelper)
+        ? `<button type="button" class="pdrop-item" onclick="submitMuteUserDirect('${escapeHtml(u.username)}', 'unmute')">🔊 Lepas Mute</button>`
+        : '';
+      const unbanBtn = (viewerIsAdm && u.isBanned)
+        ? `<button type="button" class="pdrop-item" onclick="adminBanUser('${escapeHtml(u.username)}', false)">✅ Lepas Banned</button>`
+        : '';
+      const delBtn = (viewerIsAdm && u.username.toLowerCase() !== 'aliluther')
+        ? `<button type="button" class="pdrop-item danger" onclick="adminDeleteUser('${escapeHtml(u.username)}')">🗑️ Hapus Akun</button>`
+        : '';
+      const hasExtraMenu = !!(resetPassBtn || unmuteBtn || unbanBtn || delBtn);
+
+      const aksiCellHtml = hideActionsForHelper
+        ? `<span style="opacity:.4; font-size:11px;">—</span>`
+        : `<div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:6px;">
+              <button type="button" class="badge-row-btn" onclick="openAdminBadgeProfile('${escapeHtml(u.username)}')">🏷️ Badge</button>
+              ${hasExtraMenu ? `
+              <div class="dots-wrap">
+                <button type="button" class="dots-btn" onclick="toggleRowDotsMenu(event, 'dotsMenu_${idx}')" title="Opsi Lainnya">⋮</button>
+                <div class="dots-menu" id="dotsMenu_${idx}">
+                  ${unmuteBtn}
+                  ${unbanBtn}
+                  ${resetPassBtn}
+                  ${delBtn}
+                </div>
+              </div>` : ''}
+            </div>`;
+
+      return `
+        <tr>
+          <td>
+            <div class="user-cell">
+              ${renderAvatarHtml(u.avatar, u.displayName || u.username)}
+              <div>
+                <div style="font-weight:800; color:#fff;">${escapeHtml(u.displayName || u.username)}</div>
+                <div style="font-size:11px; color:rgba(255,255,255,.5);">@${escapeHtml(u.username)}</div>
+              </div>
+            </div>
+          </td>
+          <td style="font-family:monospace; font-size:11px; color:rgba(255,255,255,.6);">${escapeHtml(u.passwordDisplay || '••••••••')}</td>
+          <td>${escapeHtml(u.email || '-')}</td>
+          <td style="font-size:11px; white-space:nowrap;">${escapeHtml(formatDateShort(u.createdAt))}</td>
+          <td style="font-family:monospace; font-size:11px;">${escapeHtml(u.registeredIp || '127.0.0.1')}</td>
+          <td>${roleBadges}</td>
+          <td style="text-align:right;">
+            ${aksiCellHtml}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openAdminBadgeProfile(username) {
+    document.querySelectorAll('.dots-menu.show').forEach(m => m.classList.remove('show'));
+    const portal = document.getElementById('floatingDotsPortal');
+    if (portal) portal.classList.remove('show');
+    activeBadgeTargetUsername = username;
+    renderAdminBadgeProfileModal();
+    openModal('ovUserBadgeModal');
+  }
+
+  function renderAdminBadgeProfileModal() {
+    if (!activeBadgeTargetUsername) return;
+    const u = adminUsersCache.find(x => (x.username || '').toLowerCase() === activeBadgeTargetUsername.toLowerCase());
+    if (!u) return;
+
+    const avEl = document.getElementById('badgeModalAvatar');
+    if (avEl) {
+      const disp = u.displayName || u.username;
+      if (u.avatar && u.avatar.startsWith('data:image/')) {
+        avEl.innerHTML = `<img src="${u.avatar}" alt="${escapeHtml(disp)}">`;
+      } else {
+        avEl.textContent = (disp.charAt(0) || '?').toUpperCase();
+      }
+    }
+    const dispEl = document.getElementById('badgeModalDisplay');
+    const userEl = document.getElementById('badgeModalUsername');
+    const metaEl = document.getElementById('badgeModalMeta');
+    const curEl = document.getElementById('badgeModalCurrentBadges');
+    const btnsEl = document.getElementById('badgeAssignButtons');
+
+    if (dispEl) dispEl.textContent = u.displayName || u.username;
+    if (userEl) userEl.textContent = '@' + u.username;
+    if (metaEl) metaEl.textContent = `Daftar: ${formatDateShort(u.createdAt)} • IP: ${u.registeredIp || '-'}`;
+    if (curEl) curEl.innerHTML = buildFancyBadgeShowcaseHtml(u);
+
+    const viewerIsAdm = getCurrentIsAdmin();
+    const isMainAdmin = (u.username || '').toLowerCase() === 'aliluther';
+    const items = [
+      { key: 'donor', label: '👑 Badge Donatur', active: !!u.isDonor },
+      { key: 'creator', label: '🎬 Badge Creator', active: !!u.isCreator },
+      { key: 'vip', label: '💎 Badge VIP', active: !!u.isVip },
+    ];
+    if (viewerIsAdm && !isMainAdmin) {
+      items.push({ key: 'helper', label: '🤝 Role Helper', active: !!u.isHelper });
+    }
+
+    if (btnsEl) {
+      btnsEl.innerHTML = items.map(it => `
+        <button type="button" class="badge-assign-btn ${it.active ? 'active' : ''}" onclick="toggleTargetUserBadge('${escapeHtml(u.username)}', '${it.key}', ${!it.active})">
+          <span>${it.label}</span>
+          <span style="font-size:11px; color:${it.active ? '#fca5a5' : '#6ee7b7'};">${it.active ? '✕ Lepas' : '➕ Tambahkan'}</span>
+        </button>
+      `).join('');
+    }
+  }
+
+  async function toggleTargetUserBadge(username, badgeType, grant) {
+    const tok = getAuthToken();
+    try {
+      const res = await fetch(API_ORIGIN + '/api/admin/user/badge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({ username, badgeType, grant })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        toast('⚠️ ' + (data.error || 'Gagal memperbarui badge.'), 'warn');
+        return;
+      }
+      if (Array.isArray(data.testimonials)) {
+        testimonials = data.testimonials;
+        lastTestimonialsSig = '';
+        renderTestimoniChatLog(false);
+      }
+      await loadAdminUsers();
+      renderAdminBadgeProfileModal();
+      await syncSessionWithServer();
+      toast(grant ? `✅ Badge ${badgeType.toUpperCase()} ditambahkan ke @${username}!` : `Badge ${badgeType.toUpperCase()} dilepas dari @${username}.`, 'ok');
+    } catch {
+      toast('⚠️ Gagal menghubungi server.', 'warn');
+    }
+  }
+
+  function openMuteUserModal(username) {
+    document.querySelectorAll('.dots-menu.show').forEach(m => m.classList.remove('show'));
+    const portal = document.getElementById('floatingDotsPortal');
+    if (portal) portal.classList.remove('show');
+    document.getElementById('muteTargetUser').value = username;
+    document.getElementById('muteTargetLabel').textContent = '@' + username;
+    openModal('ovMuteUser');
+  }
+
+  async function submitMuteUser(duration) {
+    const username = document.getElementById('muteTargetUser').value.trim();
+    if (!username) return;
+    await submitMuteUserDirect(username, duration);
+    closeModal('ovMuteUser');
+  }
+
+  async function submitMuteUserDirect(username, duration) {
+    const tok = getAuthToken();
+    try {
+      const res = await fetch(API_ORIGIN + '/api/admin/user/mute', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({ username, duration })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        toast('⚠️ ' + (data.error || 'Gagal mute pengguna.'), 'warn');
+        return;
+      }
+      const lbl = duration === '24h' ? '24 Jam' : duration === '7d' ? '1 Minggu' : duration === '30d' ? '1 Bulan' : 'Unmute';
+      toast(duration === 'unmute' ? `🔊 Mute @${username} telah dilepas!` : `🔇 @${username} di-mute selama ${lbl}!`, 'ok');
+      if (Array.isArray(data.testimonials)) {
+        testimonials = data.testimonials;
+        lastTestimonialsSig = '';
+        renderTestimoniChatLog(false);
+        showTestimonial();
+      }
+      if (document.getElementById('ovManageServer').classList.contains('show')) {
+        await loadAdminUsers();
+      }
+      await syncSessionWithServer();
+    } catch {
+      toast('⚠️ Gagal menghubungi server.', 'warn');
+    }
+  }
+
+  function openBanUserModal(username) {
+    document.querySelectorAll('.dots-menu.show').forEach(m => m.classList.remove('show'));
+    const portal = document.getElementById('floatingDotsPortal');
+    if (portal) portal.classList.remove('show');
+    document.getElementById('banTargetUser').value = username;
+    document.getElementById('banTargetLabel').textContent = '@' + username;
+    openModal('ovBanUser');
+  }
+
+  async function submitBanUser(duration) {
+    const username = document.getElementById('banTargetUser').value.trim();
+    if (!username) return;
+    if (duration === 'permanent' && !confirm(`Yakin ingin BANNED SELAMANYA akun @${username}?`)) return;
+    await adminBanUser(username, duration !== 'unban', duration);
+    closeModal('ovBanUser');
+  }
+
+  async function adminBanUser(username, wantBan = true, duration = '') {
+    document.querySelectorAll('.dots-menu.show').forEach(m => m.classList.remove('show'));
+    const portal = document.getElementById('floatingDotsPortal');
+    if (portal) portal.classList.remove('show');
+    const durKey = duration || (wantBan ? 'permanent' : 'unban');
+    const tok = getAuthToken();
+    try {
+      const res = await fetch(API_ORIGIN + '/api/admin/user/ban', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({ username, ban: wantBan, duration: durKey })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        toast('⚠️ ' + (data.error || 'Gagal proses banned.'), 'warn');
+        return;
+      }
+      if (Array.isArray(data.testimonials)) {
+        testimonials = data.testimonials;
+        lastTestimonialsSig = '';
+        renderTestimoniChatLog(false);
+        showTestimonial();
+      }
+      if (document.getElementById('ovManageServer').classList.contains('show')) {
+        await loadAdminUsers();
+      }
+      const durLbl = durKey === '3d' ? '3 Hari' : durKey === '7d' ? '7 Hari' : durKey === '30d' ? '30 Hari' : 'Selamanya';
+      toast(wantBan ? `⛔ Akun @${username} dibanned (${durLbl})! Pesannya dihapus & akun dikeluarkan.` : `✅ Status banned @${username} dilepas.`, 'ok');
+    } catch {
+      toast('⚠️ Gagal menghubungi server.', 'warn');
+    }
+  }
+
+  async function toggleBlockUser(targetUsername, wantBlock = true) {
+    document.querySelectorAll('.dots-menu.show').forEach(m => m.classList.remove('show'));
+    const portal = document.getElementById('floatingDotsPortal');
+    if (portal) portal.classList.remove('show');
+    const tok = getAuthToken();
+    if (!tok) {
+      openModal('ovLogin');
+      toast('⚠️ Silakan Login dulu untuk memblokir akun!', 'warn');
+      return;
+    }
+    try {
+      const res = await fetch(API_ORIGIN + '/api/account/block', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({ targetUsername, block: wantBlock })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        if (res.status === 404) {
+          toast('⚠️ Server perlu di-restart! Tutup & jalankan ulang START_AUTOCLIP.bat sekali ya.', 'warn');
+        } else {
+          toast('⚠️ ' + (data.error || 'Gagal memperbarui daftar blokir.'), 'warn');
+        }
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.BLOCKED_USERS, JSON.stringify(data.blockedUsers || []));
+      lastTestimonialsSig = '';
+      renderProfileModalDynamicData();
+      renderTestimoniChatLog(false);
+      showTestimonial();
+      toast(wantBlock ? `🚫 @${targetUsername} diblokir! Pesannya disembunyikan & bisa dibuka di Cek Profile.` : `🔓 Blokir @${targetUsername} dibuka!`, 'ok');
+    } catch {
+      toast('⚠️ Gagal menghubungi server.', 'warn');
+    }
+  }
+
+  function toggleRowDotsMenu(e, menuId) {
+    e.stopPropagation();
+    const src = document.getElementById(menuId);
+    const portal = document.getElementById('floatingDotsPortal');
+    if (!src || !portal) return;
+    const wasSame = portal.classList.contains('show') && portal.dataset.menuId === menuId;
+    document.querySelectorAll('.dots-menu.show').forEach(m => m.classList.remove('show'));
+    if (wasSame) {
+      portal.dataset.menuId = '';
+      return;
+    }
+
+    portal.innerHTML = src.innerHTML;
+    portal.dataset.menuId = menuId;
+    portal.style.minWidth = menuId.startsWith('testiDots_') ? '168px' : '200px';
+    portal.style.visibility = 'hidden';
+    portal.classList.add('show');
+
+    const btn = e.currentTarget || e.target;
+    const rect = btn.getBoundingClientRect();
+    const mw = portal.offsetWidth || 195;
+    const mh = portal.offsetHeight || 110;
+
+    let top = rect.bottom + 4;
+    if (top + mh > window.innerHeight - 10) {
+      top = Math.max(10, rect.top - mh - 4);
+    }
+
+    let left;
+    if (menuId.startsWith('testiDots_')) {
+      // Chat Public: buka menu ke arah kanan dari icon titik 3
+      left = rect.right + 4;
+      if (left + mw > window.innerWidth - 10) {
+        left = Math.max(10, Math.min(rect.left, window.innerWidth - mw - 10));
+      }
+    } else {
+      // Manage Server: posisi kanan tepat di bawah tombol titik 3
+      left = Math.max(10, Math.min(rect.right - mw, window.innerWidth - mw - 10));
+    }
+
+    portal.style.top = top + 'px';
+    portal.style.left = left + 'px';
+    portal.style.visibility = 'visible';
+  }
+
+  async function adminToggleBadge(username, grant) {
+    document.querySelectorAll('.dots-menu.show').forEach(m => m.classList.remove('show'));
+    const tok = getAuthToken();
+    try {
+      const res = await fetch(API_ORIGIN + '/api/admin/user/badge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({ username, grant })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) { toast('⚠️ ' + (data.error || 'Gagal update badge.'), 'warn'); return; }
+      if (Array.isArray(data.testimonials)) {
+        testimonials = data.testimonials;
+        renderTestimoniChatLog();
+      }
+      await loadAdminUsers();
+      await syncSessionWithServer();
+      toast(grant ? `👑 Badge DONATUR ditambahkan ke @${username}!` : `Badge DONATUR dihapus dari @${username}.`, 'ok');
+    } catch { toast('⚠️ Gagal menghubungi server.', 'warn'); }
+  }
+
+  async function adminToggleHelper(username, grant) {
+    document.querySelectorAll('.dots-menu.show').forEach(m => m.classList.remove('show'));
+    const tok = getAuthToken();
+    try {
+      const res = await fetch(API_ORIGIN + '/api/admin/user/helper', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({ username, grant })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) { toast('⚠️ ' + (data.error || 'Gagal update role Helper.'), 'warn'); return; }
+      if (Array.isArray(data.testimonials)) {
+        testimonials = data.testimonials;
+        renderTestimoniChatLog();
+      }
+      await loadAdminUsers();
+      await syncSessionWithServer();
+      toast(grant ? `🤝 Role HELPER ditambahkan ke @${username}!` : `Role HELPER dihapus dari @${username}.`, 'ok');
+    } catch { toast('⚠️ Gagal menghubungi server.', 'warn'); }
+  }
+
+  function adminResetUserPass(username) {
+    document.querySelectorAll('.dots-menu.show').forEach(m => m.classList.remove('show'));
+    document.getElementById('adminResetTargetUser').value = username;
+    document.getElementById('adminResetTargetLabel').textContent = '@' + username;
+    document.getElementById('adminResetNewPass').value = '';
+    document.getElementById('adminResetConfirmPass').value = '';
+    openModal('ovAdminResetPass');
+  }
+
+  async function submitAdminResetPass() {
+    const username = document.getElementById('adminResetTargetUser').value.trim();
+    const np = document.getElementById('adminResetNewPass').value;
+    const cp = document.getElementById('adminResetConfirmPass').value;
+    if (!np || !cp) { toast('⚠️ Kedua kolom password wajib diisi!', 'warn'); return; }
+    if (np.length < 6) { toast('⚠️ Password minimal 6 karakter!', 'warn'); return; }
+    if (np !== cp) { toast('⚠️ Konfirmasi password baru tidak cocok!', 'warn'); return; }
+    const btn = document.getElementById('btnAdminResetSubmit');
+    if (btn) { btn.disabled = true; btn.textContent = 'MENYIMPAN...'; }
+    const tok = getAuthToken();
+    try {
+      const res = await fetch(API_ORIGIN + '/api/admin/user/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({ username, newPassword: np })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) { toast('⚠️ ' + (data.error || 'Gagal reset password.'), 'warn'); return; }
+      closeModal('ovAdminResetPass');
+      toast(`🔑 Password @${username} berhasil di-reset!`, 'ok');
+    } catch { toast('⚠️ Gagal menghubungi server.', 'warn'); }
+    finally {
+      if (btn) { btn.disabled = false; btn.textContent = '🔑 SIMPAN PASSWORD BARU'; }
+    }
+  }
+
+  async function adminDeleteUser(username) {
+    document.querySelectorAll('.dots-menu.show').forEach(m => m.classList.remove('show'));
+    if (!confirm(`Yakin ingin menghapus permanen akun @${username}?`)) return;
+    const tok = getAuthToken();
+    try {
+      const res = await fetch(API_ORIGIN + '/api/admin/user/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({ username })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) { toast('⚠️ ' + (data.error || 'Gagal menghapus akun.'), 'warn'); return; }
+      if (Array.isArray(data.testimonials)) testimonials = data.testimonials;
+      await loadAdminUsers();
+      toast(`🗑️ Akun @${username} berhasil dihapus.`, 'ok');
+    } catch { toast('⚠️ Gagal menghubungi server.', 'warn'); }
+  }
+
+  async function saveAndSyncDiscordBot() {
+    const tok = getAuthToken();
+    const botToken = document.getElementById('cfgDiscordBotToken').value.trim();
+    const chanId = document.getElementById('cfgDiscordChannelId').value.trim();
+    try {
+      const res = await fetch(API_ORIGIN + '/api/admin/discord-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({ discordBotToken: botToken, discordChannelId: chanId })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) { toast('⚠️ ' + (data.error || 'Gagal menyimpan konfigurasi Bot.'), 'warn'); return; }
+      if (data.sync && data.sync.ok) {
+        toast(`✅ Tersimpan & Sync Discord selesai! (${data.sync.synced} donasi baru diproses)`, 'ok');
+        await loadAdminUsers();
+        await loadPublicTestimonials();
+      } else {
+        toast('✅ Tersimpan! ' + ((data.sync && data.sync.error) || ''), 'ok');
+      }
+    } catch { toast('⚠️ Gagal menyimpan konfigurasi.', 'warn'); }
+  }
+
+  async function syncDiscordNow() {
+    try {
+      const res = await fetch(API_ORIGIN + '/api/donations/sync-discord');
+      const data = await res.json();
+      if (!res.ok || !data.ok) { toast('⚠️ ' + (data.error || 'Sync gagal.'), 'warn'); return; }
+      if (data.synced > 0) {
+        toast(`⚡ Sync selesai: ${data.synced} donatur baru aktif (${(data.grantedUsers || []).join(', ')})!`, 'ok');
+      } else {
+        const prev = data.lastPreview ? ` | Terbaca: ${data.lastPreview}` : '';
+        toast(`ℹ️ Terbaca ${data.totalMessages || 0} pesan di Discord, 0 donasi baru cocok.${prev}`, 'warn');
+      }
+      await loadAdminUsers();
+      await loadPublicTestimonials();
+    } catch { toast('⚠️ Gagal sync Discord.', 'warn'); }
+  }
+
+  async function loadPublicTestimonials() {
+    try {
+      const res = await fetch(API_ORIGIN + '/api/testimonials', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.testimonials)) {
+          testimonials = data.testimonials;
+          renderTestimoniChatLog(false);
+          return;
+        }
+      }
+    } catch {}
+    const saved = localStorage.getItem(STORAGE_KEYS.TESTIMONIALS);
+    if (saved) {
+      try { testimonials = JSON.parse(saved); } catch {}
+    }
+  }
+
+  /* ===== FITUR ROTASI & POPUP TESTIMONI ===== */
+  function formatTestiTime(iso) {
+    if (!iso) return '';
+    try {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      const now = new Date();
+      const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+      const hm = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      if (sameDay) return hm;
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' }) + ' ' + hm;
+    } catch { return ''; }
+  }
+
+  function buildTestimonialInlineHtml(t) {
+    const dispName = t.displayName || t.name;
+    const rawUname = String(t.username || t.name || '').trim().toLowerCase();
+    const isCreator = !!(t.isCreator || CREATOR_NAMES.has(rawUname));
+    const avHtml = renderAvatarHtml(t.avatar, dispName, 'sm');
+    const adminBadge = t.isAdmin ? '<span class="admin-badge">🛡️ ADMIN</span>' : '';
+    const helperBadge = t.isHelper ? '<span class="helper-badge">🤝 HELPER</span>' : '';
+    const creatorBadge = isCreator ? '<span class="creator-badge">🎬 CREATOR</span>' : '';
+    const donorBadge = t.isDonor ? '<span class="donor-badge">👑 DONATUR</span>' : '';
+    const vipBadge = t.isVip ? '<span class="vip-badge">💎 VIP</span>' : '';
+    const userBadge = `<span class="user-pill">${escapeHtml(dispName)}</span>`;
+    const msgStyle = t.isMuted ? ' style="opacity:.62; font-style:italic; color:#fde68a;"' : '';
+    const time = formatTestiTime(t.createdAt);
+    const timeHtml = time ? `<span class="testi-time">${escapeHtml(time)}</span>` : '';
+    return `<span class="testi-inline-prefix">${avHtml}${adminBadge}${helperBadge}${creatorBadge}${donorBadge}${vipBadge}${userBadge}<span class="testi-msg-text">:</span></span><span class="testi-msg-text"${msgStyle}>${escapeHtml(t.message)}</span>${timeHtml}`;
+  }
+
+  let testimonialIndex = 0;
+  function syncTestimonialToastVisibility() {
+    const box = document.getElementById('testimonialToast');
+    const chatOv = document.getElementById('ovTestimoniChat');
+    if (!box) return;
+    if (chatOv && chatOv.classList.contains('show')) {
+      box.classList.add('chat-hidden');
+      box.classList.remove('show');
+    } else {
+      box.classList.remove('chat-hidden');
+      const visible = testimonials.filter(t => !isUserBlocked(t.username || t.name));
+      if (visible.length > 0) box.classList.add('show');
+    }
+  }
+
+  function showTestimonial() {
+    const box = document.getElementById('testimonialToast');
+    const lineEl = document.getElementById('testimonialInlineLine');
+    const visible = testimonials.filter(t => !isUserBlocked(t.username || t.name));
+    if (!box || !lineEl || visible.length === 0) {
+      if (box) box.classList.remove('show');
+      return;
+    }
+    if (testimonialIndex >= visible.length) testimonialIndex = 0;
+    const item = visible[testimonialIndex];
+    if (item.isDonor) box.classList.add('is-donor');
+    else box.classList.remove('is-donor');
+    lineEl.innerHTML = buildTestimonialInlineHtml(item);
+    const chatOv = document.getElementById('ovTestimoniChat');
+    if (chatOv && chatOv.classList.contains('show')) {
+      box.classList.add('chat-hidden');
+      box.classList.remove('show');
+    } else {
+      box.classList.remove('chat-hidden');
+      box.classList.add('show');
+    }
+    testimonialIndex = (testimonialIndex + 1) % visible.length;
+  }
+
+  function syncChatMuteState() {
+    const inputEl = document.getElementById('inputTestimoniMsg');
+    const sendBtn = document.getElementById('btnSendTestimoni');
+    const banner = document.getElementById('chatMuteBanner');
+    const bannerTxt = document.getElementById('chatMuteBannerText');
+    if (!inputEl || !sendBtn) return;
+
+    const remMs = getCurrentMuteRemainingMs();
+    if (remMs > 0) {
+      const remLabel = formatMuteDurationLabel(remMs);
+      const endMs = getCurrentMuteEndMs();
+      const timeStr = new Date(endMs).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      inputEl.value = '';
+      inputEl.disabled = true;
+      inputEl.readOnly = true;
+      inputEl.placeholder = `🔒 Tidak dapat mengirim pesan dalam ${remLabel}...`;
+      inputEl.style.opacity = '0.5';
+      inputEl.style.cursor = 'not-allowed';
+      sendBtn.disabled = true;
+      sendBtn.style.opacity = '0.42';
+      sendBtn.style.cursor = 'not-allowed';
+      if (banner && bannerTxt) {
+        bannerTxt.textContent = `Tidak dapat mengirim pesan dalam ${remLabel} (hingga ${timeStr}). Seluruh pesanmu ditandai sedang di-mute.`;
+        banner.classList.add('show');
+      }
+    } else {
+      inputEl.disabled = false;
+      inputEl.readOnly = false;
+      inputEl.placeholder = 'Kirim pesan...';
+      inputEl.style.opacity = '1';
+      inputEl.style.cursor = '';
+      sendBtn.disabled = false;
+      sendBtn.style.opacity = '1';
+      sendBtn.style.cursor = 'pointer';
+      if (banner) banner.classList.remove('show');
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    if (!window.location.protocol.startsWith('http')) {
+      const aAc = document.getElementById('cardAutoClipLink');
+      const aOv = document.getElementById('cardOverlayGenLink');
+      const aCr = document.getElementById('cardCreditsGenLink');
+      if (aAc) aAc.href = 'autoclip.html';
+      if (aOv) aOv.href = 'overlay-generator.html';
+      if (aCr) aCr.href = 'credits-generator.html';
+    }
+    updateAuthUI();
+    syncChatMuteState();
+
+    await Promise.all([syncSessionWithServer(), loadPublicTestimonials()]);
+    showTestimonial();
+    setInterval(showTestimonial, 5500);
+    setInterval(() => {
+      if (document.getElementById('ovTestimoniChat')?.classList.contains('show')) {
+        syncChatMuteState();
+      }
+    }, 1000);
+
+    // Background sync setiap 5 detik (dan 2.2 detik saat Chat Public / Support terbuka atau baru kirim support!)
+    let tickCount = 0;
+    const runFastLiveSync = () => {
+      const chatOpen = document.getElementById('ovTestimoniChat')?.classList.contains('show');
+      const supOpen = document.getElementById('ovSupport')?.classList.contains('show');
+      const inBurst = Date.now() < supportBurstUntil;
+      tickCount++;
+      syncChatMuteState();
+      if (chatOpen || supOpen || inBurst || tickCount % 2 === 0) {
+        loadPublicTestimonials();
+        if (getAuthToken()) syncSessionWithServer();
+      }
+    };
+    setInterval(runFastLiveSync, 2400);
+    window.addEventListener('focus', runFastLiveSync);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) runFastLiveSync();
+    });
+  });
+
+  function bukaPopupTestimoni() {
+    lastTestimonialsSig = '';
+    loadPublicTestimonials();
+    syncChatMuteState();
+    renderTestimoniChatLog(true);
+    openModal('ovTestimoniChat');
+  }
+
+  function renderTestimoniChatLog(forceScroll = false) {
+    const logContainer = document.getElementById('testimoniChatLog');
+    const pinnedContainer = document.getElementById('pinnedChatContainer');
+    if (!logContainer) return;
+
+    const viewerIsAdm = getCurrentIsAdmin();
+    const viewerIsHlp = getCurrentIsHelper();
+    const viewerUser = getCurrentUser().trim().toLowerCase();
+    const blocked = getBlockedUsersList();
+    const visibleList = testimonials.filter(t => !blocked.includes(String(t.username || t.name || '').trim().toLowerCase()));
+
+    const curSig = viewerUser + '|' + (viewerIsAdm ? 'A' : '') + (viewerIsHlp ? 'H' : '') + '|' +
+      blocked.join(',') + '|' +
+      visibleList.map(t => `${t.id}:${t.displayName || t.name}:${t.message}:${t.isMuted?1:0}:${t.isDonor?1:0}:${t.isAdmin?1:0}:${t.isHelper?1:0}:${t.isCreator?1:0}:${t.isVip?1:0}:${t.isPinned?1:0}:${(t.avatar||'').slice(-12)}`).join('~');
+    if (!forceScroll && curSig === lastTestimonialsSig) return;
+    const prevLen = lastTestimonialsSig ? lastTestimonialsSig.split('~').length : 0;
+    const wasNearBottom = (logContainer.scrollHeight - logContainer.scrollTop - logContainer.clientHeight) < 85;
+    lastTestimonialsSig = curSig;
+
+    if (pinnedContainer) {
+      const pIdx = testimonials.findIndex(t => t && t.isPinned && !blocked.includes(String(t.username || t.name || '').trim().toLowerCase()));
+      if (pIdx >= 0) {
+        const pt = testimonials[pIdx];
+        const ptid = escapeHtml(pt.id || '');
+        pinnedContainer.style.display = 'block';
+        pinnedContainer.innerHTML = `
+          <div class="pinned-chat-box">
+            <div style="flex:1; min-width:0;">
+              <div class="pinned-chat-tag">📌 Pesan Di-Pin</div>
+              <div class="testi-inline-line">${buildTestimonialInlineHtml(pt)}</div>
+            </div>
+            ${viewerIsAdm ? `<button type="button" class="testi-dots-btn" onclick="adminTogglePinTestimonial('${ptid}', ${pIdx}, false)" title="Lepas Pin">✕</button>` : ''}
+          </div>`;
+      } else {
+        pinnedContainer.style.display = 'none';
+        pinnedContainer.innerHTML = '';
+      }
+    }
+
+    logContainer.innerHTML = visibleList.map((t, vIdx) => {
+      const realIdx = testimonials.indexOf(t);
+      const tid = escapeHtml(t.id || '');
+      const rawTargetU = String(t.username || t.name || '').trim();
+      const targetLow = rawTargetU.toLowerCase();
+      const isOwn = !!(viewerUser && targetLow === viewerUser);
+      const targetIsAdm = !!(t.isAdmin || targetLow === 'aliluther');
+      const canModTarget = (viewerIsAdm || (viewerIsHlp && !targetIsAdm)) && !isOwn;
+
+      const menuItems = [];
+      if (viewerIsAdm) {
+        const pinLabel = t.isPinned ? '📌 Lepas Pin' : '📌 Pin Pesan';
+        menuItems.push(`<button type="button" class="pdrop-item" onclick="adminTogglePinTestimonial('${tid}', ${realIdx}, ${!t.isPinned})">${pinLabel}</button>`);
+      }
+      if (canModTarget) {
+        menuItems.push(`<button type="button" class="pdrop-item" onclick="openMuteUserModal('${escapeHtml(rawTargetU)}')">🔇 Mute User</button>`);
+        if (!targetIsAdm) {
+          menuItems.push(`<button type="button" class="pdrop-item danger" onclick="openBanUserModal('${escapeHtml(rawTargetU)}')">⛔ Banned Akun</button>`);
+        }
+      }
+      if (viewerUser && !isOwn) {
+        menuItems.push(`<button type="button" class="pdrop-item" onclick="toggleBlockUser('${escapeHtml(rawTargetU)}', true)">🚫 Blokir @${escapeHtml(rawTargetU)}</button>`);
+      }
+      if (viewerIsAdm) {
+        menuItems.push(`<button type="button" class="pdrop-item danger" onclick="adminDeleteTestimonial('${tid}', ${realIdx})">🗑️ Hapus Pesan</button>`);
+      }
+
+      const dotsHtml = menuItems.length > 0 ? `
+        <div class="dots-wrap testi-dots-wrap">
+          <button type="button" class="testi-dots-btn" onclick="toggleRowDotsMenu(event, 'testiDots_${vIdx}')" title="Opsi Pesan">⋮</button>
+          <div class="dots-menu" id="testiDots_${vIdx}">
+            ${menuItems.join('')}
+          </div>
+        </div>` : '';
+
+      return `<div class="testi-bubble ${t.isDonor ? 'is-donor' : ''} ${menuItems.length > 0 ? 'has-admin-ctrl' : ''}">
+        ${dotsHtml}
+        <div class="testi-inline-line">${buildTestimonialInlineHtml(t)}</div>
+      </div>`;
+    }).join('');
+
+    if (forceScroll || wasNearBottom || visibleList.length > prevLen) {
+      logContainer.scrollTop = logContainer.scrollHeight;
+    }
+  }
+
+  async function adminTogglePinTestimonial(tid, idx, wantPin) {
+    document.querySelectorAll('.dots-menu.show').forEach(m => m.classList.remove('show'));
+    const tok = getAuthToken();
+    if (!tok || !getCurrentIsAdmin()) return;
+    try {
+      const res = await fetch(API_ORIGIN + '/api/admin/testimonial/pin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({ id: tid, index: idx, pin: wantPin })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        toast('⚠️ ' + (data.error || 'Gagal pin pesan.'), 'warn');
+        return;
+      }
+      if (Array.isArray(data.testimonials)) {
+        testimonials = data.testimonials;
+      }
+      renderTestimoniChatLog();
+      toast(wantPin ? '📌 Pesan berhasil di-pin di atas!' : '📌 Pin pesan dilepas.', 'ok');
+    } catch {
+      toast('⚠️ Gagal menghubungi server.', 'warn');
+    }
+  }
+
+  async function adminDeleteTestimonial(tid, idx) {
+    document.querySelectorAll('.dots-menu.show').forEach(m => m.classList.remove('show'));
+    const tok = getAuthToken();
+    if (!tok || !getCurrentIsAdmin()) return;
+    try {
+      const res = await fetch(API_ORIGIN + '/api/admin/testimonial/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({ id: tid, index: idx })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        toast('⚠️ ' + (data.error || 'Gagal menghapus pesan.'), 'warn');
+        return;
+      }
+      if (Array.isArray(data.testimonials)) {
+        testimonials = data.testimonials;
+      }
+      renderTestimoniChatLog();
+      showTestimonial();
+      toast('🗑️ Pesan testimoni berhasil dihapus!', 'ok');
+    } catch {
+      toast('⚠️ Gagal menghubungi server.', 'warn');
+    }
+  }
+
+  async function kirimTestimoniBaru() {
+
+    const tok = getAuthToken();
+    const user = getCurrentUser();
+    if (!user || !tok) {
+      closeModal('ovTestimoniChat');
+      openModal('ovLogin');
+      toast('⚠️ Kamu harus Login terlebih dahulu untuk mengirim pesan!', 'warn');
+      return;
+    }
+
+    const remMs = getCurrentMuteRemainingMs();
+    if (remMs > 0) {
+      syncChatMuteState();
+      toast(`🔒 Tidak dapat mengirim pesan dalam ${formatMuteDurationLabel(remMs)}!`, 'warn');
+      return;
+    }
+
+    const inputField = document.getElementById('inputTestimoniMsg');
+    const pesan = inputField.value.trim();
+    if (!pesan) return;
+
+    try {
+      const res = await fetch(API_ORIGIN + '/api/testimonials', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + tok
+        },
+        body: JSON.stringify({ message: pesan })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        if (res.status === 401) {
+          setAuthSession('', null);
+          closeModal('ovTestimoniChat');
+          openModal('ovLogin');
+        } else if (res.status === 403 && data.banned) {
+          setAuthSession('', null);
+          closeModal('ovTestimoniChat');
+          showAlert('AKUN TERBANNED', '⛔ ' + (data.error || 'Akun kamu telah terbanned!'), 'warn');
+        } else if (res.status === 403 && data.muted) {
+          localStorage.setItem(STORAGE_KEYS.MUTED_UNTIL, data.mutedUntil || '');
+          const mMs = Number(data.mutedUntilMs || 0) || (data.mutedUntil ? Date.parse(data.mutedUntil) : 0) || 0;
+          localStorage.setItem(STORAGE_KEYS.MUTED_UNTIL_MS, String(mMs));
+          syncChatMuteState();
+        }
+        toast('⚠️ ' + (data.error || 'Gagal mengirim pesan.'), 'warn');
+        return;
+      }
+
+      if (Array.isArray(data.testimonials)) {
+        testimonials = data.testimonials;
+      } else {
+        testimonials.push({ name: user, message: pesan });
+      }
+      inputField.value = '';
+      lastTestimonialsSig = '';
+      renderTestimoniChatLog(true);
+      toast('✅ Pesan terkirim ke Chat Public!', 'ok');
+    } catch {
+      toast('⚠️ Server tidak terjangkau. Pastikan START_AUTOCLIP.bat / PUBLIC_ONLINE.bat sedang berjalan.', 'warn');
+    }
+  }
+
+  function escapeHtml(text) {
+    return String(text || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  /* ===== DAFTAR, LOGIN & LOGOUT DENGAN DATABASE SERVER PUBLIK ===== */
+  async function doDaftar() {
+    const u = document.getElementById('daftarUser').value.trim().replace(/^@+/, '');
+    const e = document.getElementById('daftarEmail').value.trim();
+    const p = document.getElementById('daftarPass').value;
+    if (!u || !e || !p) { toast('⚠️ Semua kolom harus diisi dulu ya!', 'warn'); return; }
+    if (!/^[a-zA-Z0-9_.-]{3,24}$/.test(u)) { toast('⚠️ Username harus 3-24 karakter (huruf, angka, titik, _ atau -, tanpa spasi)!', 'warn'); return; }
+    if (!e.includes('@')) { toast('⚠️ Format email salah! Harus ada @', 'warn'); return; }
+    if (p.length < 6) { toast('⚠️ Password minimal 6 karakter!', 'warn'); return; }
+
+    const btn = document.getElementById('btnDaftarSubmit');
+    if (btn) { btn.disabled = true; btn.textContent = 'MENDAFTAR...'; }
+
+    try {
+      const res = await fetch(API_ORIGIN + '/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: u, email: e, password: p })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        if (res.status === 409 || data.duplicateUsername) {
+          showAlert('USERNAME SUDAH DIPAKAI', '⚠️ ' + (data.error || 'Username tersebut sudah digunakan! Tidak bisa double user.'), 'warn');
+        }
+        toast('⚠️ ' + (data.error || 'Gagal mendaftar!'), 'warn');
+        return;
+      }
+
+      setAuthSession(data.token, data);
+      document.getElementById('daftarUser').value = '';
+      document.getElementById('daftarEmail').value = '';
+      document.getElementById('daftarPass').value = '';
+
+      closeModal('ovDaftar');
+      showAlert('AKUN TELAH TERDAFTAR', 'Selamat datang dan selamat menikmati berbagai fitur', 'ok');
+    } catch {
+      toast('⚠️ Gagal terhubung ke server database. Pastikan server sedang berjalan!', 'warn');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'DAFTAR'; }
+    }
+  }
+
+  async function doLogin() {
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value;
+    if (!u || !p) { toast('⚠️ Username dan password harus diisi dulu ya!', 'warn'); return; }
+
+    const btn = document.getElementById('btnLoginSubmit');
+    if (btn) { btn.disabled = true; btn.textContent = 'MEMERIKSA...'; }
+
+    try {
+      const res = await fetch(API_ORIGIN + '/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: u, password: p })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        if (res.status === 403 || data.banned) {
+          showAlert('AKUN TERBANNED', '⛔ ' + (data.error || 'Akun kamu telah terbanned dan tidak dapat digunakan!'), 'warn');
+        }
+        toast('⚠️ ' + (data.error || 'Username atau password salah!'), 'warn');
+        return;
+      }
+
+      setAuthSession(data.token, data);
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+
+      closeModal('ovLogin');
+      toast('✅ Berhasil Login sebagai ' + data.username + '!', 'ok');
+    } catch {
+      toast('⚠️ Gagal terhubung ke server database. Pastikan server sedang berjalan!', 'warn');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'LOGIN'; }
+    }
+  }
+
+  async function doLogout() {
+    const tok = getAuthToken();
+    setAuthSession('', null);
+    if (tok) {
+      try {
+        await fetch(API_ORIGIN + '/api/auth/logout', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + tok }
+        });
+      } catch {}
+    }
+    toast('👋 Kamu telah keluar (Logout).', 'ok');
+  }
+
+  /* ===== FUNGSI DASAR LAINNYA ===== */
+  function updateWIB() {
+    const now = new Date();
+    const wib = new Date(now.getTime() + (7 * 60 + now.getTimezoneOffset()) * 60000);
+    const hari = ['MINGGU','SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'];
+    const bulan = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+    const p = n => String(n).padStart(2,'0');
+    document.getElementById('jam').textContent =
+      p(wib.getHours()) + ':' + p(wib.getMinutes()) + ':' + p(wib.getSeconds()) + ' WIB';
+    document.getElementById('tgl').textContent =
+      hari[wib.getDay()] + ', ' + p(wib.getDate()) + ' ' + bulan[wib.getMonth()] + ' ' + wib.getFullYear();
+  }
+  updateWIB();
+  setInterval(updateWIB, 1000);
+
+  function toggleNotice() {
+    document.getElementById('noticePanel').classList.toggle('show');
+  }
+  document.addEventListener('click', function(e) {
+    const wrap = document.querySelector('.notice-wrap');
+    const panel = document.getElementById('noticePanel');
+    if (wrap && panel && !wrap.contains(e.target) && !panel.contains(e.target)) panel.classList.remove('show');
+  });
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('show');
+    if (id === 'ovTestimoniChat') syncTestimonialToastVisibility();
+  }
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('show');
+    if (id === 'ovTestimoniChat') syncTestimonialToastVisibility();
+  }
+  function switchModal(from, to) { closeModal(from); openModal(to); }
+
+function openDisclaimer() {
+  const ov = document.getElementById('ovDisclaimer');
+  if (ov) ov.classList.add('show');
+}
+function closeDisclaimer() {
+  const ov = document.getElementById('ovDisclaimer');
+  if (ov) ov.classList.remove('show');
+}
+
+  function bukaHalaman(txt, url) {
+    const ov = document.getElementById('loadOverlay');
+    const lt = document.getElementById('loadText');
+    if (lt) lt.textContent = txt || 'MEMUAT...';
+    if (ov) {
+      requestAnimationFrame(() => ov.classList.add('show'));
+    }
+    setTimeout(() => {
+      window.location.href = url;
+    }, 280);
+  }
+  window.addEventListener('pageshow', () => {
+    const ov = document.getElementById('loadOverlay');
+    if (ov) ov.classList.remove('show');
+  });
+
+  function bukaTool(from, to, txt) {
+    const ov = document.getElementById('loadOverlay');
+    document.getElementById('loadText').textContent = txt || 'MEMUAT...';
+    requestAnimationFrame(() => ov.classList.add('show'));
+    setTimeout(() => {
+      ov.classList.remove('show');
+      switchModal(from, to);
+    }, 320);
+  }
+
+  function bukaKartu(txt, fn) {
+    const ov = document.getElementById('loadOverlay');
+    document.getElementById('loadText').textContent = txt;
+    requestAnimationFrame(() => ov.classList.add('show'));
+    setTimeout(() => {
+      ov.classList.remove('show');
+      fn();
+    }, 320);
+  }
+
+  function kirimSaran(e) {
+  e.preventDefault();
+  const f = document.getElementById('formSaran');
+  const btn = f.querySelector('button[type=submit]');
+  btn.disabled = true; 
+  btn.textContent = 'MENGIRIM...';
+
+  fetch('https://formsubmit.co/ajax/fajeeinfo@gmail.com', {
+    method: 'POST',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({
+      nama: f.nama.value,
+      email: f.email.value || 'Tidak diisi',
+      pesan: f.pesan.value,
+      _subject: 'Kritik & Saran baru dari website ALI'
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    closeModal('ovSaran');
+    f.reset();
+    btn.disabled = false; 
+    btn.textContent = '📨 KIRIM SEKARANG';
+    toast('✅ Saran terkirim langsung ke Gmail owner! Terima kasih 🙏', 'ok');
+  })
+  .catch(() => {
+    btn.disabled = false; 
+    btn.textContent = '📨 KIRIM SEKARANG';
+    toast('⚠️ Gagal mengirim! Pastikan website sudah di-upload ke hosting/server.', 'warn');
+  });
+
+  return false;
+}
+
+  function bukaSoon(nama) {
+    document.getElementById('comingName').textContent = nama;
+    openModal('ovComing');
+  }
+
+  document.querySelectorAll('.overlay').forEach(ov =>
+    ov.addEventListener('click', e => { if (e.target === ov) closeModal(ov.id); }));
+
+  let toastTimer;
+  function toast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + (type || '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
+  }
+
+  function showAlert(judul, pesan, tipe) {
+    document.getElementById('alertTitle').textContent = judul;
+    document.getElementById('alertMsg').textContent = pesan;
+    openModal('ovAlert');
+  }
+
+  // Kalkulator Rakit PC & Nota
+  const ids = ['cpu','mobo','ram','ssd','gpu','psu','casing','cooler'];
+  const namaKategori = {cpu:'Prosesor', mobo:'Motherboard', ram:'RAM', ssd:'SSD', gpu:'Kartu Grafis', psu:'PSU', casing:'Casing', cooler:'Pendingin'};
+  function val(id) { return parseInt(document.getElementById(id).value) || 0; }
+  function opt(id)  { return document.getElementById(id).selectedOptions[0]; }
+  function rp(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
+
+  function hitung() {
+    let total = 0;
+    ids.forEach(id => total += val(id));
+    document.getElementById('total').textContent = rp(total);
+    cekKompatibel();
+  }
+
+  function cekKompatibel() {
+    const box = document.getElementById('compat');
+    const cpu = opt('cpu'), mobo = opt('mobo'), ram = opt('ram');
+    const errs = [];
+    if (val('cpu') && val('mobo') && cpu.dataset.socket !== mobo.dataset.socket)
+      errs.push('❌ Socket prosesor & motherboard tidak cocok.');
+    if (val('ram') && val('mobo') && ram.dataset.mem !== mobo.dataset.mem)
+      errs.push('❌ Jenis RAM & motherboard tidak cocok.');
+    if (errs.length) { box.className = 'compat err'; box.innerHTML = errs.join('<br>'); }
+    else if (val('cpu') && val('mobo') && val('ram')) { box.className = 'compat ok'; box.innerHTML = '✅ Komponen kompatibel!'; }
+    else { box.className = 'compat'; box.innerHTML = ''; }
+  }
+
+  function keNota() {
+    let total = 0, ada = false;
+    let html = '';
+    ids.forEach(id => {
+      const o = opt(id);
+      const harga = val(id);
+      if (!harga && !(id === 'gpu' && o.value === '0') && !(id === 'cooler' && o.value === '0')) return;
+      if (id === 'gpu' && o.value === '0') return;
+      if (id === 'cooler' && o.value === '0') return;
+      ada = true;
+      total += harga;
+      const nama = o.text.split(' — Rp')[0].trim();
+      const link = o.dataset.link;
+      html += '<div class="nota-item"><div class="ni-l"><div class="ni-cat">' + namaKategori[id] + '</div><div class="ni-name">' + nama + '</div></div><span class="ni-price">' + rp(harga) + '</span>' + (link ? '<a class="btn shopee small" href="' + link + '" target="_blank">Shopee ↗</a>' : '') + '</div>';
+    });
+    if (!ada) { toast('⚠️ Pilih komponen dulu!', 'warn'); return; }
+    document.getElementById('notaList').innerHTML = html;
+    document.getElementById('notaTotal').textContent = rp(total);
+    closeModal('ovRakit');
+    openModal('ovNota');
+  }
+
+  function beliSemua() {
+    const items = [];
+    ids.forEach(id => {
+      const o = opt(id);
+      if (o.dataset.link && (val(id) > 0)) items.push(o.dataset.link);
+    });
+    items.forEach((link, i) => setTimeout(() => window.open(link, '_blank'), i * 400));
+  }
+
+  // BOT-Ali Chat 24/7 (Responsif + tombol trigger menu + status Coming Soon)
+  function toggleChat() { document.getElementById('chatbox').classList.toggle('show'); }
+  function triggerBotMenuAction(actionType, label) {
+    if (actionType === 'rakit') {
+      bukaKartu('MEMBUKA KALKULATOR RAKIT PC...', () => openModal('ovRakit'));
+    } else if (actionType === 'autoclip') {
+      bukaHalaman('MEMBUKA AUTO CLIP...', window.location.protocol.startsWith('http') ? '/autoclip.html' : 'autoclip.html');
+    } else if (actionType === 'obs') {
+      bukaKartu('MEMBUKA OVERLAY & STREAM TOOLS...', () => openModal('ovObs'));
+    } else if (actionType === 'overlay') {
+      bukaHalaman('MEMBUKA OVERLAY GENERATOR...', window.location.protocol.startsWith('http') ? '/overlay-generator.html' : 'overlay-generator.html');
+    } else if (actionType === 'credits') {
+      bukaHalaman('MEMBUKA CREDITS GENERATOR...', window.location.protocol.startsWith('http') ? '/credits-generator.html' : 'credits-generator.html');
+    } else if (actionType === 'rockstar') {
+      bukaKartu('MEMBUKA BELI ROCKSTAR GTA V...', () => openModal('ovRockstar'));
+    } else if (actionType === 'support') {
+      openSupportModal();
+    } else if (actionType === 'chatpublic') {
+      bukaPopupTestimoni();
+    } else if (actionType === 'login') {
+      openModal('ovLogin');
+    } else if (actionType === 'daftar') {
+      openModal('ovDaftar');
+    } else if (actionType === 'about') {
+      openModal('ovAbout');
+    } else if (actionType === 'soon') {
+      bukaSoon(label || 'Fitur Ini');
+    }
+  }
+
+  function getBotReply(rawMsg) {
+    const msg = String(rawMsg || '').trim();
+    const t = msg.toLowerCase();
+
+    if (/^(halo|hai|hi|hey|hello|helo|pagi|siang|sore|malam|oy|woy|p+|assalamualaikum)\b/i.test(t)) {
+      return {
+        text: 'Halo juga! 👋 Aku BOT-Ali, asisten website ALI. Mau langsung buka fitur yang mana?',
+        actions: [
+          { type: 'autoclip', label: '✂️ AUTO CLIP' },
+          { type: 'obs', label: '🎬 Overlay OBS' },
+          { type: 'rakit', label: '🖥️ Rakit PC' },
+          { type: 'support', label: '💛 Support' }
+        ]
+      };
+    }
+    if (/(apa kabar|kabar|gmna|gimana|sehat)/i.test(t) && !/(cara|ganti|rakit|clip|overlay|donasi)/i.test(t)) {
+      return {
+        text: 'Kabar baik dan selalu siap bantu 24/7! 😊 Ada fitur atau kendala di website ALI yang mau kamu tanyakan?'
+      };
+    }
+    if (/(makasih|terima kasih|terimakasih|thanks|thx|tq|mantap|keren|bagus)/i.test(t) && t.length < 40) {
+      return {
+        text: 'Sama-sama! 🙏 Senang bisa membantu. Kalau butuh bantuan lagi seputar tools ALI, chat aja di sini ya!'
+      };
+    }
+    if (/(custom\s*alret|custom\s*alert|alret|alert)/i.test(t)) {
+      return {
+        text: 'Untuk saat ini tidak tersedia, nanti saya infokan lebih lanjut, untuk sekarang kamu bisa pilih fitur yang tersedia terlebih dahulu.',
+        soonLabel: 'Custom Alert'
+      };
+    }
+    if (/(top\s*up|topup|diamond|uc|voucher)/i.test(t)) {
+      return {
+        text: 'Untuk saat ini tidak tersedia, nanti saya infokan lebih lanjut, untuk sekarang kamu bisa pilih fitur yang tersedia terlebih dahulu.',
+        soonLabel: 'Top Up Game Murah'
+      };
+    }
+    if (/(jual\s*usaha|segera\s*hadir|coming\s*soon|smartstream|countdown)/i.test(t)) {
+      return {
+        text: 'Untuk saat ini tidak tersedia, nanti saya infokan lebih lanjut, untuk sekarang kamu bisa pilih fitur yang tersedia terlebih dahulu.',
+        soonLabel: 'Segera Hadir'
+      };
+    }
+    if (/(rakit|pc|komputer|cpu|gpu|vga|ram|ssd|mobo|motherboard|psu|bottleneck|spesifikasi|spec|harga)/i.test(t)) {
+      return {
+        text: 'Kamu bisa cek estimasi harga, kompatibilitas komponen & cek bottleneck lewat menu 🖥️ Rakit PC di halaman utama!',
+        actions: [{ type: 'rakit', label: '🖥️ Buka Menu Rakit PC →' }]
+      };
+    }
+    if (/(autoclip|auto clip|klip|clip|facecam|potong|shorts|tiktok|render|youtube|yt)/i.test(t)) {
+      return {
+        text: 'Untuk pakai ✂️ AUTO CLIP, klik tombol di bawah! Kamu bisa tempel link YouTube atau upload video lokal & render klip MP4 otomatis.',
+        actions: [{ type: 'autoclip', label: '✂️ Buka Menu AUTO CLIP →' }]
+      };
+    }
+    if (/(credit|credits)/i.test(t)) {
+      return {
+        text: 'Untuk membuat scroll credits akhir live stream OBS, klik tombol di bawah ini:',
+        actions: [
+          { type: 'credits', label: '🏆 Buka Stream Credits →' },
+          { type: 'obs', label: '🎬 Semua Overlay Tools' }
+        ]
+      };
+    }
+    if (/(overlay|obs|stream|saweran|sosmed|media sosial|live)/i.test(t)) {
+      return {
+        text: 'Untuk bikin overlay media sosial, saweran, atau stream credits OBS secara gratis, klik tombol menu di bawah:',
+        actions: [
+          { type: 'obs', label: '🎬 Menu Overlay & Stream Tools →' },
+          { type: 'overlay', label: '🖼️ Overlay Generator' }
+        ]
+      };
+    }
+    if (/(gta|rockstar|fivem|rp|roleplay)/i.test(t)) {
+      return {
+        text: 'Untuk informasi akun Rockstar GTA V biar bisa main FiveM, klik menu di bawah ya:',
+        actions: [{ type: 'rockstar', label: '🚗 Buka Beli Rockstar GTA V →' }]
+      };
+    }
+    if (/(donasi|support|tako|donatur|badge|role|sawer|gift|refund)/i.test(t)) {
+      return {
+        text: 'Untuk support website (minimal Rp 2.000 via Tako) & otomatis dapat badge 👑 [DONATUR], login terlebih dahulu lalu klik menu Support di bawah (gunakan COPY FORMAT agar username & email otomatis tersalin)!',
+        actions: [{ type: 'support', label: '💛 Buka Menu SUPPORT →' }]
+      };
+    }
+    if (/(chat public|chat|testimoni|komentar|pesan|creator|helper|admin)/i.test(t)) {
+      return {
+        text: 'Untuk ikut ngobrol di 💬 CHAT PUBLIC, klik tombol di bawah ya! Pastikan sudah Login terlebih dahulu.',
+        actions: [{ type: 'chatpublic', label: '💬 Buka CHAT PUBLIC →' }]
+      };
+    }
+    if (/(daftar|register|login|masuk|akun|password|pass|sandi|lupa|ganti|edit|foto|profile|profil)/i.test(t)) {
+      return {
+        text: 'Kamu bisa daftar atau login menggunakan tombol di bawah (password minimal 6 karakter). Setelah login, klik icon profile di kanan atas lalu pilih Cek Profile untuk edit foto, nama, ganti password, atau cek badge.',
+        actions: getCurrentUser()
+          ? [{ type: 'support', label: '💛 Menu SUPPORT' }, { type: 'chatpublic', label: '💬 CHAT PUBLIC' }]
+          : [{ type: 'login', label: '🔑 Login Akun →' }, { type: 'daftar', label: '📝 Daftar Baru →' }]
+      };
+    }
+    if (/(siapa|bot|ali|owner|pemilik|buat|created|saran)/i.test(t)) {
+      return {
+        text: 'Aku BOT-Ali 🤖, asisten 24/7 di website ALI. Klik menu About Me di bawah kalau ingin kirim kritik/saran ke owner.',
+        actions: [{ type: 'about', label: 'ℹ️ Buka About Me →' }]
+      };
+    }
+    if (/(error|gagal|rusak|bug|kendala|masalah|gabisa|ga bisa|tidak bisa|tolong|bantu)/i.test(t)) {
+      return {
+        text: `Untuk kendala terkait "${msg}", coba refresh halaman (Ctrl+F5) atau pastikan kamu sudah Login jika menggunakan fitur export/chat/support.`
+      };
+    }
+    if (/(gratis|bayar|harga|berbayar|free)/i.test(t)) {
+      return {
+        text: 'Semua tools utama di website ALI (AUTO CLIP, Overlay Generator, Stream Credits, & Rakit PC) 100% GRATIS dipakai! 🚀',
+        actions: [
+          { type: 'autoclip', label: '✂️ AUTO CLIP' },
+          { type: 'obs', label: '🎬 Overlay Tools' },
+          { type: 'rakit', label: '🖥️ Rakit PC' }
+        ]
+      };
+    }
+    return {
+      text: 'Untuk saat ini fitur/topik tersebut belum tersedia, nanti saya infokan lebih lanjut. Pilih salah satu menu yang sudah tersedia di bawah ini:',
+      actions: [
+        { type: 'autoclip', label: '✂️ AUTO CLIP' },
+        { type: 'obs', label: '🎬 Overlay OBS' },
+        { type: 'rakit', label: '🖥️ Rakit PC' },
+        { type: 'rockstar', label: '🚗 GTA V' }
+      ]
+    };
+  }
+
+  function kirimChat() {
+    const inp = document.getElementById('chatMsg');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    const log = document.getElementById('chatlog');
+    log.insertAdjacentHTML('beforeend', '<div class="msg user"></div>');
+    log.lastElementChild.textContent = txt;
+    inp.value = '';
+    log.scrollTop = log.scrollHeight;
+
+    setTimeout(() => {
+      const typingId = 'typing-' + Date.now();
+      log.insertAdjacentHTML('beforeend', `<div id="${typingId}" class="msg bot typing">BOT-Ali sedang mengetik...</div>`);
+      log.scrollTop = log.scrollHeight;
+
+      setTimeout(() => {
+        const typingEl = document.getElementById(typingId);
+        if (typingEl) typingEl.remove();
+
+        const resObj = getBotReply(txt);
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'msg bot';
+        const txtDiv = document.createElement('div');
+        txtDiv.textContent = resObj.text;
+        msgDiv.appendChild(txtDiv);
+
+        if (resObj.soonLabel) {
+          const actWrap = document.createElement('div');
+          actWrap.className = 'bot-actions';
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'bot-soon-pill';
+          pill.textContent = '🚧 Coming Soon';
+          pill.onclick = () => triggerBotMenuAction('soon', resObj.soonLabel);
+          actWrap.appendChild(pill);
+          msgDiv.appendChild(actWrap);
+        } else if (Array.isArray(resObj.actions) && resObj.actions.length > 0) {
+          const actWrap = document.createElement('div');
+          actWrap.className = 'bot-actions';
+          resObj.actions.forEach(a => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'bot-action-btn';
+            btn.textContent = a.label;
+            btn.onclick = () => triggerBotMenuAction(a.type, a.label);
+            actWrap.appendChild(btn);
+          });
+          msgDiv.appendChild(actWrap);
+        }
+
+        log.appendChild(msgDiv);
+        log.scrollTop = log.scrollHeight;
+      }, 750);
+    }, 300);
+  }
+
+/* ===== CHAT ADMIN (USER <-> ADMIN/HELPER) ===== */
+let chatAdminPollTimer = null;
+let chatAdminThreads = [];
+let chatAdminSelectedUser = '';
+let chatAdminLoading = false;
+let chatAdminStaffRoom = null;
+
+function chatAdminIsStaff() {
+  return getCurrentIsAdmin() || getCurrentIsHelper();
+}
+
+function toggleChatAdmin() {
+  const box = document.getElementById('chatAdminBox');
+  if (!box) return;
+  if (!getCurrentUser() || !getAuthToken()) {
+    openModal('ovLogin');
+    toast('⚠️ Silakan Login dulu untuk chat dengan Admin / Helper.', 'warn');
+    return;
+  }
+  const openNow = box.classList.toggle('show');
+  if (openNow) {
+    startChatAdminPolling();
+    loadChatAdmin(true);
+  } else {
+    stopChatAdminPolling();
+  }
+}
+
+function startChatAdminPolling() {
+  stopChatAdminPolling();
+  chatAdminPollTimer = setInterval(function () { loadChatAdmin(false); }, 4000);
+}
+
+function stopChatAdminPolling() {
+  if (chatAdminPollTimer) { clearInterval(chatAdminPollTimer); chatAdminPollTimer = null; }
+}
+
+async function loadChatAdmin(firstOpen) {
+  if (chatAdminLoading) return;
+  const box = document.getElementById('chatAdminBox');
+  if (!box || !box.classList.contains('show')) return;
+  const tok = getAuthToken();
+  if (!tok) return;
+  chatAdminLoading = true;
+  try {
+    let url = API_ORIGIN + '/api/support/messages';
+    if (chatAdminIsStaff() && chatAdminSelectedUser) {
+      url += '?user=' + encodeURIComponent(chatAdminSelectedUser);
+    }
+    const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + tok }, cache: 'no-store' });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      if (res.status === 401) {
+        setAuthSession('', null);
+        stopChatAdminPolling();
+        box.classList.remove('show');
+        openModal('ovLogin');
+        toast('⚠️ Sesi login berakhir, silakan login ulang.', 'warn');
+      }
+      return;
+    }
+    renderChatAdmin(data, firstOpen);
+  } catch {
+    /* server sementara tidak terjangkau, coba lagi di polling berikutnya */
+  } finally {
+    chatAdminLoading = false;
+  }
+}
+
+function renderChatAdmin(data, firstOpen) {
+  const isStaff = !!data.isStaff;
+  const headTitle = document.getElementById('chatAdminHeadTitle');
+  const headStat = document.getElementById('chatAdminHeadStat');
+  const threadsEl = document.getElementById('chatAdminThreads');
+  const inputEl = document.getElementById('chatAdminInput');
+  const sendBtn = document.getElementById('chatAdminSendBtn');
+
+  chatAdminStaffRoom = data.staffRoom || null;
+  if (headTitle) headTitle.textContent = isStaff ? 'CHAT ADMIN — INBOX USER' : 'CHAT ADMIN';
+  if (headStat) headStat.textContent = isStaff ? '● PANEL ADMIN & HELPER' : '● ADMIN & HELPER ONLINE';
+  let ph = 'Tulis pesan ke admin...';
+  if (isStaff) {
+    if (!chatAdminSelectedUser) ph = 'Pilih user atau Staff Room dulu...';
+    else if (chatAdminSelectedUser === '__staff__') ph = 'Tulis pesan ke room admin & helper...';
+    else ph = 'Balas pesan user...';
+  }
+  if (inputEl) inputEl.placeholder = ph;
+  if (sendBtn) sendBtn.disabled = (isStaff && !chatAdminSelectedUser);
+
+  chatAdminThreads = Array.isArray(data.threads) ? data.threads : [];
+  if (isStaff && threadsEl) {
+    threadsEl.style.display = 'flex';
+    renderChatAdminThreads();
+  } else if (threadsEl) {
+    threadsEl.style.display = 'none';
+  }
+
+  if (isStaff && !chatAdminSelectedUser) {
+    renderChatAdminHint('Pilih percakapan user di kiri, atau Staff Room untuk komunikasi internal admin & helper.');
+    refreshChatAdminBadgeFromThreads();
+    return;
+  }
+
+  const msgs = Array.isArray(data.messages) ? data.messages : [];
+  renderChatAdminMessages(msgs, isStaff);
+  refreshChatAdminBadgeFromThreads();
+  if (firstOpen) {
+    const log = document.getElementById('chatAdminLog');
+    if (log) log.scrollTop = log.scrollHeight;
+  }
+}
+
+function renderChatAdminThreads() {
+  const el = document.getElementById('chatAdminThreads');
+  if (!el) return;
+  const isStaff = chatAdminIsStaff();
+  let html = '';
+  if (isStaff) {
+    const active = chatAdminSelectedUser.toLowerCase() === '__staff__';
+    const sr = chatAdminStaffRoom || {};
+    const last = String(sr.lastMessage || '');
+    html += '<button type="button" class="chatadmin-thread staffroom' + (active ? ' active' : '') + '" data-user="__staff__" title="Chat khusus Admin &amp; Helper" onclick="selectChatAdminThread(this)">' +
+      '<div class="ct-name">🛡️ STAFF ROOM</div>' +
+      '<div class="ct-last">' + escapeHtml(last || 'Chat internal admin & helper') + '</div>' +
+      '</button>';
+  }
+  if (!chatAdminThreads.length) {
+    html += '<div class="chatadmin-empty" style="padding:14px 6px; font-size:11px;">Belum ada pesan masuk.' + (isStaff ? ' Room staff tetap bisa dipakai untuk koordinasi internal.' : '') + '</div>';
+    el.innerHTML = html;
+    return;
+  }
+  html += chatAdminThreads.map(function (t) {
+    const uname = String(t.username || '');
+    const active = uname.toLowerCase() === chatAdminSelectedUser.toLowerCase();
+    const disp = t.displayName || uname || 'User';
+    const unread = Number(t.unread || 0);
+    const last = String(t.lastMessage || '');
+    return '<button type="button" class="chatadmin-thread' + (active ? ' active' : '') + '" data-user="' + encodeURIComponent(uname) + '" onclick="selectChatAdminThread(this)">' +
+      '<div class="ct-name">' + escapeHtml(disp) + '</div>' +
+      '<div class="ct-last">' + escapeHtml(last) + '</div>' +
+      (unread > 0 ? '<span class="ct-unread">' + (unread > 99 ? '99+' : unread) + '</span>' : '') +
+      '</button>';
+  }).join('');
+  el.innerHTML = html;
+}
+
+function selectChatAdminThread(btn) {
+  const raw = btn && btn.getAttribute('data-user') ? btn.getAttribute('data-user') : '';
+  let user = '';
+  try { user = decodeURIComponent(raw); } catch { user = raw; }
+  if (!user) return;
+  chatAdminSelectedUser = user;
+  const log = document.getElementById('chatAdminLog');
+  if (log) log.innerHTML = '<div class="chatadmin-empty">Memuat pesan...</div>';
+  renderChatAdminThreads();
+  const inputEl = document.getElementById('chatAdminInput');
+  if (inputEl) {
+    inputEl.placeholder = (user === '__staff__') ? 'Tulis pesan ke room admin & helper...' : 'Balas pesan user...';
+  }
+  const sendBtn = document.getElementById('chatAdminSendBtn');
+  if (sendBtn) sendBtn.disabled = false;
+  loadChatAdmin(true);
+}
+
+function renderChatAdminHint(text) {
+  const log = document.getElementById('chatAdminLog');
+  if (log) log.innerHTML = '<div class="chatadmin-empty">' + escapeHtml(text) + '</div>';
+}
+
+function formatChatAdminTime(iso) {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  } catch { return ''; }
+}
+
+function renderChatAdminMessages(msgs, isStaff) {
+  const log = document.getElementById('chatAdminLog');
+  if (!log) return;
+  if (!msgs.length) {
+    log.innerHTML = '<div class="chatadmin-empty">Belum ada pesan. ' + (isStaff ? 'Balas user ini untuk memulai percakapan.' : 'Tulis pesan pertamamu di bawah ya.') + '</div>';
+    return;
+  }
+  log.innerHTML = msgs.map(function (m) {
+    const meU = String(getCurrentUser() || '').toLowerCase();
+    const senderU = String(m.senderUsername || '').toLowerCase();
+    const mine = isStaff ? (senderU ? (senderU === meU) : !!m.isStaff) : !m.isStaff;
+    const roleTag = m.isStaff ? (m.senderRole === 'admin' ? '🛡️ ADMIN' : '🤝 HELPER') : '👤 USER';
+    const name = m.senderName || m.username || 'User';
+    const time = formatChatAdminTime(m.createdAt);
+    const isDonation = /^💛 Donasi masuk:/.test(String(m.message || ''));
+    const meta = mine ? 'KAMU' : (isDonation ? ('💛 DONASI • ' + name) : (roleTag + ' • ' + name));
+    return '<div class="chatadmin-msg ' + (mine ? 'staff' : 'user') + (isDonation ? ' donation' : '') + '">' +
+      '<span class="cm-meta">' + escapeHtml(meta) + (time ? ' • ' + escapeHtml(time) : '') + '</span>' +
+      escapeHtml(m.message) +
+      '</div>';
+  }).join('');
+  log.scrollTop = log.scrollHeight;
+}
+
+async function kirimChatAdmin() {
+  const user = getCurrentUser();
+  const tok = getAuthToken();
+  if (!user || !tok) {
+    openModal('ovLogin');
+    toast('⚠️ Silakan Login dulu untuk chat dengan Admin / Helper.', 'warn');
+    return;
+  }
+  const isStaff = chatAdminIsStaff();
+  if (isStaff && !chatAdminSelectedUser) {
+    toast('⚠️ Pilih user yang mau dibalas dulu.', 'warn');
+    return;
+  }
+  if (!isStaff) {
+    const remMs = getCurrentMuteRemainingMs();
+    if (remMs > 0) {
+      syncChatMuteState();
+      toast('🔒 Tidak dapat mengirim pesan dalam ' + formatMuteDurationLabel(remMs) + '!', 'warn');
+      return;
+    }
+  }
+  const inp = document.getElementById('chatAdminInput');
+  const txt = inp ? inp.value.trim() : '';
+  if (!txt) return;
+  const btn = document.getElementById('chatAdminSendBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const payload = { message: txt };
+    if (isStaff) payload.toUser = chatAdminSelectedUser;
+    const res = await fetch(API_ORIGIN + '/api/support/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      if (res.status === 401) {
+        setAuthSession('', null);
+        openModal('ovLogin');
+      } else if (res.status === 403 && data.muted) {
+        localStorage.setItem(STORAGE_KEYS.MUTED_UNTIL, data.mutedUntil || '');
+        const mMs = Number(data.mutedUntilMs || 0) || (data.mutedUntil ? Date.parse(data.mutedUntil) : 0) || 0;
+        localStorage.setItem(STORAGE_KEYS.MUTED_UNTIL_MS, String(mMs));
+        syncChatMuteState();
+      }
+      toast('⚠️ ' + (data.error || 'Gagal mengirim pesan.'), 'warn');
+      return;
+    }
+    if (inp) inp.value = '';
+    await loadChatAdmin(false);
+  } catch {
+    toast('⚠️ Server tidak terjangkau. Pastikan server AutoClip sedang berjalan.', 'warn');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function updateChatAdminBadge(n) {
+  const el = document.getElementById('chatAdminUnread');
+  if (!el) return;
+  const count = Number(n || 0);
+  if (count > 0) {
+    el.textContent = count > 99 ? '99+' : String(count);
+    el.style.display = 'block';
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+function refreshChatAdminBadgeFromThreads() {
+  if (!chatAdminIsStaff()) { updateChatAdminBadge(0); return; }
+  let total = 0;
+  for (let i = 0; i < chatAdminThreads.length; i++) {
+    const t = chatAdminThreads[i];
+    const uname = String(t.username || '').toLowerCase();
+    if (uname && uname === chatAdminSelectedUser.toLowerCase()) continue;
+    total += Number(t.unread || 0);
+  }
+  updateChatAdminBadge(total);
+}
+
+async function refreshChatAdminUnread() {
+  const tok = getAuthToken();
+  if (!tok) { updateChatAdminBadge(0); return; }
+  const box = document.getElementById('chatAdminBox');
+  if (box && box.classList.contains('show')) return;
+  try {
+    let url = API_ORIGIN + '/api/support/messages?peek=1';
+    if (chatAdminIsStaff() && chatAdminSelectedUser) url += '&user=' + encodeURIComponent(chatAdminSelectedUser);
+    const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + tok }, cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data.ok) return;
+    if (Array.isArray(data.threads)) chatAdminThreads = data.threads;
+    if (data.isStaff) refreshChatAdminBadgeFromThreads();
+    else updateChatAdminBadge(Number(data.unreadTotal || 0));
+  } catch {}
+}
+
+setInterval(refreshChatAdminUnread, 12000);
+setTimeout(refreshChatAdminUnread, 4000);
+
+
+  function openSupportModal() {
+    const user = getCurrentUser();
+    const tok = getAuthToken();
+    if (!user || !tok) {
+      closeModal('ovAbout');
+      closeModal('ovSupport');
+      openModal('ovLogin');
+      toast('⚠️ Silakan Login atau Daftar akun terlebih dahulu sebelum melakukan Support!', 'warn');
+      return;
+    }
+    const wrap = document.getElementById('supportCopyUserWrap');
+    if (wrap) wrap.style.display = 'block';
+    const agreeCb = document.getElementById('supportAgree');
+    const termsCb = document.getElementById('supportTermsAgree');
+    if (agreeCb) agreeCb.checked = false;
+    if (termsCb) termsCb.checked = false;
+    toggleSupportIdx();
+    openModal('ovSupport');
+  }
+  async function copySupportUsernameTag(btnEl) {
+    const user = getCurrentUser();
+    if (!user) {
+      closeModal('ovSupport');
+      openModal('ovLogin');
+      toast('⚠️ Silakan Login dulu untuk salin format akun!', 'warn');
+      return;
+    }
+    let email = getCurrentEmail();
+    if (!email && getAuthToken()) {
+      try {
+        const res = await fetch(API_ORIGIN + '/api/auth/me', {
+          headers: { 'Authorization': 'Bearer ' + getAuthToken() },
+          cache: 'no-store'
+        });
+        if (res.ok) {
+          const d = await res.json();
+          if (d.email) {
+            email = d.email;
+            localStorage.setItem(STORAGE_KEYS.EMAIL, email);
+          }
+        }
+      } catch {}
+    }
+    const txt = `username: ${user}\nemail: ${email || '(isi email akunmu)'}`;
+    const fallbackCopy = () => {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(txt);
+      } else {
+        fallbackCopy();
+      }
+    } catch {
+      fallbackCopy();
+    }
+    toast('✅ Format telah tercopy! Tinggal paste di pesan Tako.', 'ok');
+    if (btnEl) {
+      const orig = '📋 COPY FORMAT';
+      btnEl.textContent = '✅ Format Telah Tercopy!';
+      btnEl.style.borderColor = 'rgba(0,230,168,.55)';
+      btnEl.style.color = '#6ee7b7';
+      setTimeout(() => {
+        btnEl.textContent = orig;
+        btnEl.style.borderColor = 'rgba(255,255,255,.22)';
+        btnEl.style.color = 'rgba(255,255,255,.9)';
+      }, 2200);
+    }
+  }
+  function toggleSupportIdx() {
+    const ok1 = document.getElementById('supportAgree')?.checked;
+    const ok2 = document.getElementById('supportTermsAgree')?.checked;
+    const ok = Boolean(ok1 && ok2);
+    const b = document.getElementById('btnSupportIdx');
+    b.disabled = !ok;
+    b.style.opacity = ok ? '1' : '0.5';
+  }
+  function supportNowIdx() {
+    if (!getCurrentUser() || !getAuthToken()) {
+      closeModal('ovSupport');
+      openModal('ovLogin');
+      toast('⚠️ Silakan Login atau Daftar akun terlebih dahulu!', 'warn');
+      return;
+    }
+    supportBurstUntil = Date.now() + 180000;
+    window.open('https://tako.id/Aliluther/gift', '_blank');
+    toast('⏳ Menunggu konfirmasi Tako... Badge DONATUR otomatis aktif tanpa perlu refresh!', 'ok');
+    closeModal('ovSupport');
+  }
+
+  function cekBottleneck() {
+    const cs = parseInt(opt('cpu').dataset.score) || 0;
+    const gs = parseInt(opt('gpu').dataset.score) || 0;
+    const res = document.getElementById('bottres');
+    if (!cs || (!gs || gs <= 10)) {
+      res.classList.add('show');
+      document.getElementById('bnote').textContent = 'Pilih prosesor dan GPU terlebih dahulu!';
+      return;
+    }
+    document.getElementById('fps1080').textContent = '120 FPS';
+    document.getElementById('fps1440').textContent = '90 FPS';
+    document.getElementById('bval').textContent = '5%';
+    document.getElementById('blimit').textContent = 'Seimbang';
+    document.getElementById('bnote').textContent = '💡 Kombinasi CPU dan GPU sudah sangat optimal untuk FiveM.';
+    res.classList.add('show');
+  }
+
+  /* ===== HANDLER UNTUK MENUTUP OVERLAY DARI IFRAME ===== */
+  window.addEventListener('message', (event) => {
+    if (event.data === 'ali-go-home') {
+      // Tutup semua overlay fullscreen (generator)
+      closeModal('ovAutoClip');
+      closeModal('ovGen');
+      closeModal('ovCount');
+      closeModal('ovCredits');
+      // Tutup overlay parent jika masih ada
+      closeModal('ovObs');
+      toast('✅ Kembali ke halaman utama', 'ok');
+    }
+    const logEl = document.getElementById('testimoniChatLog');
+    if (logEl) logEl.addEventListener('scroll', () => {
+      document.querySelectorAll('.dots-menu.show').forEach(m => m.classList.remove('show'));
+    });
+    const tblWrap = document.querySelector('.admin-table-wrap');
+    if (tblWrap) tblWrap.addEventListener('scroll', () => {
+      document.querySelectorAll('.dots-menu.show').forEach(m => m.classList.remove('show'));
+    });
+  });
+</script>
+<div id="floatingDotsPortal" class="dots-menu"></div>
+<div class="toast" id="toast"></div>
+</body>
+</html>
