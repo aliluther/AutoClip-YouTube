@@ -1373,12 +1373,22 @@
                 return;
             }
             document.getElementById('donasiAgree').checked = false;
+            const termsCb = document.getElementById('donasiTermsAgree');
+            if (termsCb) termsCb.checked = false;
             document.getElementById('btnSupportNow').disabled = true;
             document.getElementById('btnSupportNow').style.opacity = '0.5';
             document.getElementById('donasiModal').style.display = 'flex';
         }
         function closeDonasiModal() {
             document.getElementById('donasiModal').style.display = 'none';
+        }
+        function openGenDisclaimer() {
+            const ov = document.getElementById('genDisclaimerModal');
+            if (ov) ov.style.display = 'flex';
+        }
+        function closeGenDisclaimer() {
+            const ov = document.getElementById('genDisclaimerModal');
+            if (ov) ov.style.display = 'none';
         }
         async function copyGenSupportFormat(btnEl) {
             const u = localStorage.getItem('ali_current_user') || '';
@@ -1433,13 +1443,15 @@
             }
         }
         function toggleSupportBtn() {
-            const ok = document.getElementById('donasiAgree').checked;
+            const ok1 = document.getElementById('donasiAgree')?.checked;
+            const ok2 = document.getElementById('donasiTermsAgree')?.checked;
+            const ok = Boolean(ok1 && ok2);
             const b = document.getElementById('btnSupportNow');
             b.disabled = !ok;
             b.style.opacity = ok ? '1' : '0.5';
         }
         function supportNow() {
-            if (!document.getElementById('donasiAgree').checked) return;
+            if (!document.getElementById('donasiAgree')?.checked || !document.getElementById('donasiTermsAgree')?.checked) return;
             window.open('https://tako.id/Aliluther/gift', '_blank');
             closeDonasiModal();
         }
@@ -1463,12 +1475,38 @@
                 jangan sampai salah atau tidak diisi format seperti diatas, jika tidak diisi maka akun kalian tidak mendapatkan role donatur dan hangus, untuk lebih mudah kalian bisa copy dibawah untuk formatnya!
                 <button type="button" onclick="copyGenSupportFormat(this)" style="margin-top:10px; width:100%; padding:8px 12px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.22); color:rgba(255,255,255,.9); font-size:11.5px; font-weight:700; cursor:pointer;">📋 COPY FORMAT</button>
             </div>
-            <label style="display:flex; align-items:flex-start; gap:10px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); cursor:pointer; text-align:left; margin-bottom:14px;">
-                <input type="checkbox" id="donasiAgree" onchange="toggleSupportBtn()" style="margin-top:2px; width:16px; height:16px; accent-color:#8e7cf3; cursor:pointer;">
+            <label style="display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); cursor:pointer; text-align:left; margin-bottom:10px;">
+                <input type="checkbox" id="donasiAgree" onchange="toggleSupportBtn()" style="width:16px; height:16px; accent-color:#8e7cf3; cursor:pointer; flex-shrink:0;">
                 <span style="font-size:12px; line-height:1.6; color:rgba(255,255,255,.78);">Dengan mencentang ini menyakan bahwa anda dalam keadaan sadar dan sukarela untuk memberika support ke server ini, dan tidak bisa merefund yang sudah anda kirim!</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); cursor:pointer; text-align:left; margin-bottom:14px;">
+                <input type="checkbox" id="donasiTermsAgree" onchange="toggleSupportBtn()" style="width:16px; height:16px; accent-color:#8e7cf3; cursor:pointer; flex-shrink:0;">
+                <span style="font-size:12px; line-height:1.6; color:rgba(255,255,255,.78);"><button type="button" onclick="event.preventDefault(); event.stopPropagation(); openGenDisclaimer();" style="display:inline; background:none; border:none; padding:0; margin-right:4px; font:inherit; font-weight:700; color:#38bdf8; text-decoration:underline; text-underline-offset:3px; cursor:pointer;">Baca Ketentuan</button> Sebelum melanjutkan support, pastikan kamu sudah memahami kebijakan layanan &amp; status beta server kami.</span>
             </label>
             <button id="btnSupportNow" disabled style="opacity:.5; width:100%; padding:13px; border:none; border-radius:999px; font-size:14px; font-weight:700; color:#fff; cursor:pointer; background:linear-gradient(90deg,#f59e0b,#f97316); box-shadow:0 4px 18px rgba(245,158,11,.4);" onclick="supportNow()">💛 Support Sekarang</button>
             <button style="width:100%; margin-top:10px; padding:12px; border-radius:999px; font-size:13px; font-weight:600; color:rgba(255,255,255,.7); background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.15); cursor:pointer;" onclick="closeDonasiModal()">Nanti Saja</button>
+        </div>
+    </div>
+
+    <!-- ===== POPUP DISCLAIMER BETA ===== -->
+    <div id="genDisclaimerModal" onclick="if(event.target===this)closeGenDisclaimer()" style="display:none; position:fixed; inset:0; z-index:250; background:rgba(5,5,15,.82); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:20px;">
+        <div style="position:relative; width:100%; max-width:440px; max-height:90vh; overflow-y:auto; background:linear-gradient(160deg, rgba(40,26,60,.96), rgba(16,16,36,.98)); border:1px solid rgba(245,180,60,.45); border-radius:22px; padding:26px 24px 22px; text-align:left; box-shadow:0 25px 70px rgba(0,0,0,.7), 0 0 40px rgba(245,180,60,.18);">
+            <button onclick="closeGenDisclaimer()" style="position:absolute; top:14px; right:14px; background:none; border:none; color:rgba(255,255,255,.55); font-size:18px; cursor:pointer;" aria-label="Tutup">✕</button>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+                <div style="width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:22px; background:linear-gradient(135deg, rgba(245,180,60,.28), rgba(124,58,237,.15)); border:1px solid rgba(245,180,60,.45); flex-shrink:0;">⚠️</div>
+                <div style="font-size:18px; font-weight:800; color:#fff; display:flex; align-items:center; gap:8px;">
+                    Disclaimer
+                    <span style="padding:3px 10px; border-radius:999px; background:rgba(236,72,153,.18); border:1px solid rgba(236,72,153,.5); color:#f472b6; font-size:10.5px; font-weight:800; letter-spacing:.08em;">BETA</span>
+                </div>
+            </div>
+            <ul style="list-style:none; margin:0 0 14px; padding:0; display:flex; flex-direction:column; gap:8px; font-size:12.5px; line-height:1.55; color:rgba(255,255,255,.78);">
+                <li style="padding:9px 12px; border-radius:10px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);"><strong style="color:#fde68a; font-weight:800; display:block; font-size:11px; margin-bottom:2px;">DONASI BERSIFAT SUKARELA &amp; TIDAK DAPAT DIKEMBALIKAN</strong>Role 👑 DONATUR adalah bentuk apresiasi untuk dukungan kamu, bukan pembelian produk atau layanan berbayar.</li>
+                <li style="padding:9px 12px; border-radius:10px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);"><strong style="color:#fde68a; font-weight:800; display:block; font-size:11px; margin-bottom:2px;">MASIH TAHAP BETA</strong>Masih mungkin terjadi bug, hasil crop/deteksi wajah kurang tepat, render gagal, antrean lambat, atau server sedang maintenance.</li>
+                <li style="padding:9px 12px; border-radius:10px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);"><strong style="color:#fde68a; font-weight:800; display:block; font-size:11px; margin-bottom:2px;">FITUR, BATASAN &amp; JUMLAH KLIP</strong>Dapat berubah sewaktu-waktu tanpa pemberitahuan. Simpan/download hasil klip kamu, karena file di server bisa terhapus otomatis.</li>
+                <li style="padding:9px 12px; border-radius:10px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);"><strong style="color:#fde68a; font-weight:800; display:block; font-size:11px; margin-bottom:2px;">PERINGATAN</strong>Pastikan kamu punya hak atau izin atas video yang diklip. Segala penggunaan &amp; unggahan ulang hasil klip menjadi tanggung jawab pengguna.</li>
+                <li style="padding:9px 12px; border-radius:10px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);"><strong style="color:#fde68a; font-weight:800; display:block; font-size:11px; margin-bottom:2px;">BUG ATAU KIRIM SARAN</strong>Menemukan BUG atau Punya saran? Laporkan ke admin lewat <b style="color:#fff;">chat admin</b> di <b style="color:#fff;">halaman utama</b>.</li>
+            </ul>
+            <button type="button" onclick="closeGenDisclaimer()" style="width:100%; padding:12px 16px; border:none; border-radius:999px; font-size:13.5px; font-weight:700; color:#fff; cursor:pointer; background:linear-gradient(90deg,#f59e0b,#f97316); box-shadow:0 6px 22px rgba(245,158,11,.4);">Saya Mengerti &amp; Lanjut</button>
         </div>
     </div>
 
