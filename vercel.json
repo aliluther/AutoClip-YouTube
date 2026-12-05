@@ -1,6 +1,6 @@
 {
+  "framework": null,
   "outputDirectory": "public",
-  "cleanUrls": false,
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index.js" },
     { "source": "/autoclip", "destination": "/autoclip.html" },
