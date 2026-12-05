@@ -529,7 +529,8 @@ module.exports = async function handler(req, res) {
       const p = String(body.password || "");
       const db = await loadDb();
       const usr = db.users.find((x) => String(x.username || "").toLowerCase() === u || String(x.email || "").toLowerCase() === u);
-      if (!usr || !verifyPassword(usr, p)) return sendJson(res, { ok: false, error: "Username atau password salah!" }, 401);
+      if (!usr) return sendJson(res, { ok: false, code: "USER_NOT_FOUND", error: "Akun / Username tidak ditemukan! Pastikan penulisan benar atau daftar akun dulu di Website ALI." }, 404);
+      if (!verifyPassword(usr, p)) return sendJson(res, { ok: false, code: "WRONG_PASSWORD", error: "Password salah! Silakan periksa kembali password kamu." }, 401);
       const ban = getBanState(usr);
       if (ban.banned) return sendJson(res, { ok: false, banned: true, permanent: ban.permanent, bannedUntil: ban.bannedUntil, bannedUntilMs: ban.bannedUntilMs, error: ban.reasonText }, 403);
 
