@@ -2,6 +2,7 @@
   "outputDirectory": "public",
   "cleanUrls": false,
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
     { "source": "/autoclip", "destination": "/autoclip.html" },
     { "source": "/styles.css", "destination": "/css/autoclip.css" },
     { "source": "/app.js", "destination": "/js/autoclip.js" }
