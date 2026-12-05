@@ -4072,7 +4072,8 @@ async function loadChatAdmin(firstOpen) {
   chatAdminLoading = true;
   try {
     let url = API_ORIGIN + '/api/support/messages';
-    if (chatAdminIsStaff() && chatAdminSelectedUser) {
+    if (chatAdminIsStaff()) {
+      if (!chatAdminSelectedUser) chatAdminSelectedUser = '__staff__';
       url += '?user=' + encodeURIComponent(chatAdminSelectedUser);
     }
     const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + tok }, cache: 'no-store' });
@@ -4103,17 +4104,19 @@ function renderChatAdmin(data, firstOpen) {
   const inputEl = document.getElementById('chatAdminInput');
   const sendBtn = document.getElementById('chatAdminSendBtn');
 
+  if (isStaff && !chatAdminSelectedUser) {
+    chatAdminSelectedUser = '__staff__';
+  }
   chatAdminStaffRoom = data.staffRoom || null;
   if (headTitle) headTitle.textContent = isStaff ? 'CHAT ADMIN — INBOX USER' : 'CHAT ADMIN';
   if (headStat) headStat.textContent = isStaff ? '● PANEL ADMIN & HELPER' : '● ADMIN & HELPER ONLINE';
   let ph = 'Tulis pesan ke admin...';
   if (isStaff) {
-    if (!chatAdminSelectedUser) ph = 'Pilih user atau Staff Room dulu...';
-    else if (chatAdminSelectedUser === '__staff__') ph = 'Tulis pesan ke room admin & helper...';
+    if (chatAdminSelectedUser === '__staff__') ph = 'Tulis pesan internal Admin & Helper...';
     else ph = 'Balas pesan user...';
   }
   if (inputEl) inputEl.placeholder = ph;
-  if (sendBtn) sendBtn.disabled = (isStaff && !chatAdminSelectedUser);
+  if (sendBtn) sendBtn.disabled = false;
 
   chatAdminThreads = Array.isArray(data.threads) ? data.threads : [];
   if (isStaff && threadsEl) {
@@ -4238,8 +4241,7 @@ async function kirimChatAdmin() {
   }
   const isStaff = chatAdminIsStaff();
   if (isStaff && !chatAdminSelectedUser) {
-    toast('⚠️ Pilih user yang mau dibalas dulu.', 'warn');
-    return;
+    chatAdminSelectedUser = '__staff__';
   }
   if (!isStaff) {
     const remMs = getCurrentMuteRemainingMs();
