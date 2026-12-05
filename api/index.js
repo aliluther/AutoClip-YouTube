@@ -247,9 +247,10 @@ function enrichTestimonials(db) {
 function parseAmountFromText(text) {
   if (!text) return 0;
   const t = String(text).replace(/[*_`~]/g, "").replace(/(\d)[,.]00\b/g, "$1");
-  const m1 = t.match(/(?:rp\.?|idr|sebesar|nominal|amount|total)\s*[:=]?\s*([0-9][0-9.,]*)/i);
+  // Format Tako Discord: "mengirim IDR 2.000", "IDR 10.000", "IDR 100.000", "Rp 20.000", dll.
+  const m1 = t.match(/(?:mengirim\s+)?(?:idr|rp\.?|sebesar|nominal|amount|total)\s*[:=]?\s*([0-9][0-9., ]{0,15}[0-9]|[0-9])/i);
   if (m1) {
-    const num = parseInt(m1[1].replace(/[.,]/g, ""), 10);
+    const num = parseInt(m1[1].replace(/[., ]/g, ""), 10);
     if (!isNaN(num)) return num;
   }
   const m2 = t.match(/\b(\d+(?:[.,]\d+)?)\s*(k|rb|ribu)\b/i);
@@ -274,7 +275,7 @@ async function syncDiscordDonations(db) {
     let synced = 0;
     let dbDirty = false;
     const grantedUsers = [];
-    const minAmt = Math.max(1000, Number(cfg.minDonorAmount || 2000));
+    const minAmt = Math.max(2000, Number(cfg.minDonorAmount || 2000));
 
     for (const m of msgs) {
       const chunks = [m.content || ""];
@@ -294,8 +295,7 @@ async function syncDiscordDonations(db) {
       const eMatch = cleanText.match(/\bemail\s*[:=]\s*([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/i);
       if (!uMatch && !eMatch) continue;
 
-      const parsedAmt = parseAmountFromText(cleanText);
-      const amount = parsedAmt > 0 ? parsedAmt : minAmt;
+      const amount = parseAmountFromText(cleanText);
       if (amount < minAmt) continue;
 
       const targetUserLow = uMatch ? uMatch[1].trim().toLowerCase() : "";
