@@ -495,6 +495,13 @@
           state.hasYtDlp = !!data.hasYtDlp;
           state.hasFfmpeg = !!data.hasFfmpeg;
           state.canExportMp4 = !!data.canExportMp4;
+          if (IS_LOCAL_HOST && data.lockedOwner && !localStorage.getItem("ali_current_user")) {
+            localStorage.setItem("ali_current_user", data.lockedOwner);
+            state.currentUsername = data.lockedOwner;
+            if (data.lockedToken) localStorage.setItem("ali_auth_token", data.lockedToken);
+            localStorage.setItem("ali_is_donor", data.lockedDonor ? "1" : "0");
+            state.userIsDonor = !!data.lockedDonor;
+          }
           connected = true;
           break;
         }
