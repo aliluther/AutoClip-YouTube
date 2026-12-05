@@ -2241,8 +2241,8 @@
       } else {
         throw new Error(
           IS_LOCAL_HOST
-            ? "Server lokal belum aktif! Klik dua kali START_AUTOCLIP.bat agar website bisa otomatis scan facecam & render file MP4."
-            : "Local Engine di PC kamu belum aktif (localhost:8765). Jalankan START_AUTOCLIP.bat di PC kamu untuk render Link YouTube, atau pindah ke tab 'Upload Video Lokal' untuk langsung render di browser tanpa install!"
+            ? "Server lokal belum aktif! Jalankan START_AUTOCLIP.bat di PC kamu."
+            : "Local Engine PC belum aktif. Jalankan START_AUTOCLIP.bat, atau pakai tab Upload Video Lokal."
         );
       }
 
@@ -2325,8 +2325,8 @@
       if (!state.canExportMp4) {
         throw new Error(
           IS_LOCAL_HOST
-            ? "yt-dlp atau FFmpeg belum terpasang! Jalankan INSTALL_EXPORT_TOOLS.bat sekali saja lalu restart START_AUTOCLIP.bat."
-            : "yt-dlp atau FFmpeg di Local Engine PC kamu belum terpasang. Jalankan INSTALL_EXPORT_TOOLS.bat di PC kamu, atau gunakan tab 'Upload Video Lokal' untuk render langsung di browser."
+            ? "yt-dlp / FFmpeg belum terpasang. Jalankan INSTALL_EXPORT_TOOLS.bat lalu restart START_AUTOCLIP.bat."
+            : "yt-dlp / FFmpeg belum terpasang di PC kamu, atau gunakan tab Upload Video Lokal."
         );
       }
 
