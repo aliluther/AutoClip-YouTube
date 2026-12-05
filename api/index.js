@@ -316,8 +316,15 @@ async function syncDiscordDonations(db) {
       const donorKey = (uObj ? uObj.username : targetUserLow || targetEmailLow).toLowerCase();
       if (!donorKey) continue;
 
+      // Jangan aktifkan ulang dari pesan donasi lama jika Admin sudah pernah melepas badge Donatur user ini
+      const msgTimeMs = Date.parse(m.timestamp || "") || 0;
+      if (uObj && Number(uObj.donorRevokedAt || 0) > 0 && msgTimeMs <= Number(uObj.donorRevokedAt)) {
+        continue;
+      }
+
       if (uObj && !uObj.isDonor) {
         uObj.isDonor = true;
+        uObj.donorRevokedAt = 0;
         synced++;
         dbDirty = true;
         grantedUsers.push(uObj.username);
@@ -764,10 +771,12 @@ module.exports = async function handler(req, res) {
         if (key === "donor") {
           target.isDonor = grant;
           if (grant) {
+            target.donorRevokedAt = 0;
             if (!db.donors.find((d) => String(d.username || "").toLowerCase() === targetLow)) {
               db.donors.push({ username: target.username, totalDonated: 2000, updatedAt: new Date().toISOString() });
             }
           } else {
+            target.donorRevokedAt = Date.now();
             db.donors = db.donors.filter((d) => String(d.username || "").toLowerCase() !== targetLow);
           }
         } else if (key === "creator") {
