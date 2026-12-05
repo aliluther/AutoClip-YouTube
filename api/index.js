@@ -244,6 +244,22 @@ function enrichTestimonials(db) {
 // =========================================================================
 // DISCORD / TAKO DONATION SYNC
 // =========================================================================
+function parseAmountFromText(text) {
+  if (!text) return 0;
+  const t = String(text).replace(/[*_`~]/g, "").replace(/(\d)[,.]00\b/g, "$1");
+  const m1 = t.match(/(?:rp\.?|idr|sebesar|nominal|amount|total)\s*[:=]?\s*([0-9][0-9.,]*)/i);
+  if (m1) {
+    const num = parseInt(m1[1].replace(/[.,]/g, ""), 10);
+    if (!isNaN(num)) return num;
+  }
+  const m2 = t.match(/\b(\d+(?:[.,]\d+)?)\s*(k|rb|ribu)\b/i);
+  if (m2) {
+    const base = parseFloat(m2[1].replace(",", "."));
+    if (!isNaN(base)) return Math.round(base * 1000);
+  }
+  return 0;
+}
+
 async function syncDiscordDonations(db) {
   const cfg = await loadConfig();
   if (!cfg.discordBotToken || !cfg.discordChannelId) return { synced: 0, grantedUsers: [] };
@@ -256,43 +272,62 @@ async function syncDiscordDonations(db) {
     if (!Array.isArray(msgs)) return { synced: 0, grantedUsers: [] };
 
     let synced = 0;
+    let dbDirty = false;
     const grantedUsers = [];
-    const minAmt = Number(cfg.minDonorAmount || 2000);
+    const minAmt = Math.max(1000, Number(cfg.minDonorAmount || 2000));
 
     for (const m of msgs) {
       const chunks = [m.content || ""];
       if (Array.isArray(m.embeds)) {
         for (const em of m.embeds) {
-          chunks.push(em.title || "", em.description || "");
+          if (em.title) chunks.push(em.title);
+          if (em.description) chunks.push(em.description);
+          if (em.author && em.author.name) chunks.push(em.author.name);
+          if (em.footer && em.footer.text) chunks.push(em.footer.text);
           if (Array.isArray(em.fields)) {
             for (const f of em.fields) chunks.push(f.name || "", f.value || "");
           }
         }
       }
-      const fullText = chunks.join("\n");
-      const uMatch = fullText.match(/username\s*[:=]\s*@?([a-zA-Z0-9_.-]{3,24})/i);
-      if (!uMatch) continue;
-      const targetUser = uMatch[1].trim().toLowerCase();
+      const cleanText = chunks.join("\n").replace(/[*`~]/g, "");
+      const uMatch = cleanText.match(/\b(?:username|user|akun)\s*[:=]\s*@?([a-zA-Z0-9_.-]{1,32})/i);
+      const eMatch = cleanText.match(/\bemail\s*[:=]\s*([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/i);
+      if (!uMatch && !eMatch) continue;
 
-      let amount = minAmt;
-      const amtMatch = fullText.match(/Rp\.?\s*([\d.,]+)/i);
-      if (amtMatch) {
-        const parsed = parseInt(amtMatch[1].replace(/[^\d]/g, ""), 10);
-        if (!isNaN(parsed)) amount = parsed;
-      }
+      const parsedAmt = parseAmountFromText(cleanText);
+      const amount = parsedAmt > 0 ? parsedAmt : minAmt;
       if (amount < minAmt) continue;
 
-      const uObj = db.users.find((u) => String(u.username || "").toLowerCase() === targetUser);
+      const targetUserLow = uMatch ? uMatch[1].trim().toLowerCase() : "";
+      const targetEmailLow = eMatch ? eMatch[1].trim().toLowerCase() : "";
+
+      let uObj = null;
+      if (targetUserLow) {
+        uObj = db.users.find((u) => String(u.username || "").toLowerCase() === targetUserLow);
+      }
+      if (!uObj && targetEmailLow) {
+        uObj = db.users.find((u) => String(u.email || "").toLowerCase() === targetEmailLow);
+      }
+
+      const donorKey = (uObj ? uObj.username : targetUserLow || targetEmailLow).toLowerCase();
+      if (!donorKey) continue;
+
       if (uObj && !uObj.isDonor) {
         uObj.isDonor = true;
         synced++;
+        dbDirty = true;
         grantedUsers.push(uObj.username);
       }
-      if (!db.donors.find((d) => String(d.username || "").toLowerCase() === targetUser)) {
-        db.donors.push({ username: uObj ? uObj.username : targetUser, totalDonated: amount, updatedAt: new Date().toISOString() });
+      if (!db.donors.find((d) => String(d.username || "").toLowerCase() === donorKey)) {
+        db.donors.push({
+          username: uObj ? uObj.username : donorKey,
+          totalDonated: amount,
+          updatedAt: new Date().toISOString(),
+        });
+        dbDirty = true;
       }
     }
-    if (synced > 0) await saveDb(db);
+    if (dbDirty) await saveDb(db);
     return { synced, grantedUsers };
   } catch {
     return { synced: 0, grantedUsers: [] };
