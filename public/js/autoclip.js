@@ -16,7 +16,7 @@
 
   let CLIP_ENGINE_BASE =
     IS_LOCAL_HOST
-      ? API_BASE
+      ? ""
       : (typeof window !== "undefined" && window.ALI_CLIP_ENGINE_BASE
           ? String(window.ALI_CLIP_ENGINE_BASE).replace(/\/+$/, "")
           : "http://127.0.0.1:8765");
