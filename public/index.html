@@ -1799,7 +1799,7 @@
         </div>
 
         <div class="field" style="margin-bottom:12px;">
-          <label>Username (Permanen · Tidak Bisa Diubah)</label>
+          <label>Username</label>
           <input type="text" id="editImmutableUser" readonly disabled style="opacity:.65; cursor:not-allowed; background:rgba(255,255,255,.03);">
         </div>
 
@@ -1884,6 +1884,7 @@
     <p class="sub">Pilih durasi banned akun <b id="banTargetLabel" style="color:#fca5a5;">@user</b> (otomatis logout &amp; semua pesannya di Chat Public terhapus)</p>
     <input type="hidden" id="banTargetUser" value="">
     <div class="mute-dur-grid">
+      <button type="button" class="mute-dur-btn" style="border-color:rgba(239,68,68,.38); background:rgba(239,68,68,.1); color:#fecaca;" onclick="submitBanUser('1d')">⏱️ Banned 1 Hari</button>
       <button type="button" class="mute-dur-btn" style="border-color:rgba(239,68,68,.4); background:rgba(239,68,68,.12); color:#fecaca;" onclick="submitBanUser('3d')">⏳ Banned 3 Hari</button>
       <button type="button" class="mute-dur-btn" style="border-color:rgba(239,68,68,.45); background:rgba(239,68,68,.15); color:#fecaca;" onclick="submitBanUser('7d')">📅 Banned 7 Hari</button>
       <button type="button" class="mute-dur-btn" style="border-color:rgba(239,68,68,.55); background:rgba(239,68,68,.18); color:#fca5a5;" onclick="submitBanUser('30d')">🗓️ Banned 30 Hari</button>
@@ -2701,10 +2702,15 @@
         : '';
       const hasExtraMenu = !!(resetPassBtn || unmuteBtn || unbanBtn || delBtn);
 
+      const banActionBtn = (!targetIsAdm)
+        ? `<button type="button" class="badge-row-btn" style="border-color:rgba(239,68,68,.45); background:rgba(239,68,68,.14); color:#fca5a5;" onclick="openBanUserModal('${escapeHtml(u.username)}')">⛔ Banned</button>`
+        : '';
+
       const aksiCellHtml = hideActionsForHelper
         ? `<span style="opacity:.4; font-size:11px;">—</span>`
         : `<div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:6px;">
               <button type="button" class="badge-row-btn" onclick="openAdminBadgeProfile('${escapeHtml(u.username)}')">🏷️ Badge</button>
+              ${banActionBtn}
               ${hasExtraMenu ? `
               <div class="dots-wrap">
                 <button type="button" class="dots-btn" onclick="toggleRowDotsMenu(event, 'dotsMenu_${idx}')" title="Opsi Lainnya">⋮</button>
@@ -2912,7 +2918,7 @@
       if (document.getElementById('ovManageServer').classList.contains('show')) {
         await loadAdminUsers();
       }
-      const durLbl = durKey === '3d' ? '3 Hari' : durKey === '7d' ? '7 Hari' : durKey === '30d' ? '30 Hari' : 'Selamanya';
+      const durLbl = durKey === '1d' ? '1 Hari' : durKey === '3d' ? '3 Hari' : durKey === '7d' ? '7 Hari' : durKey === '30d' ? '30 Hari' : 'Selamanya';
       toast(wantBan ? `⛔ Akun @${username} dibanned (${durLbl})! Pesannya dihapus & akun dikeluarkan.` : `✅ Status banned @${username} dilepas.`, 'ok');
     } catch {
       toast('⚠️ Gagal menghubungi server.', 'warn');
