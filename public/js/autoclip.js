@@ -52,7 +52,7 @@
     aspect: "9:16",          // '9:16' | '16:9' | '1:1'
     contentCategory: "gameplay", // 'gameplay' | 'podcast'
     gameplayScreens: "2",    // '1' (Fokus Game) | '2' (Facecam & Gameplay)
-    podcastScreens: "2",     // '1' (Fokus Pembicara) | '2' (Pembicara & Penyimak)
+    podcastScreens: "1",     // '1' (1 Layar Auto-Tracking Wajah Smooth)
     splitOrder: "cam-top",   // 'cam-top' | 'game-top'
     camRatio: 0.38,
     facecam: { x: 0.02, y: 0.65, w: 0.28, h: 0.30 },
@@ -307,7 +307,7 @@
     if (state.aspect === "16:9") return "16:9";
     if (state.aspect === "1:1") return "1:1";
     if (state.contentCategory === "podcast") {
-      return state.podcastScreens === "1" ? "9:16-podcast-1" : "9:16-podcast-2";
+      return "9:16-podcast-1";
     }
     return state.gameplayScreens === "1" ? "9:16-game-only" : "9:16-split";
   }
@@ -2710,36 +2710,44 @@
         drawCoverRect(ctx, video, state.facecam.x * vw, state.facecam.y * vh, state.facecam.w * vw, state.facecam.h * vh, 0, camY, cw, camH);
         drawCoverRect(ctx, video, 0, 0, vw, vh, 0, gameY, cw, gameH);
       } else if (effAspect === "9:16-podcast-1" || effAspect === "9:16-podcast-2") {
+        // Constant 9:16 crop window (zero zoom in/out) + smooth real-time horizontal face auto-tracking
         const relT = Math.max(0, video.currentTime - clip.start);
         const segs = Array.isArray(clip.timelineSegments) && clip.timelineSegments.length ? clip.timelineSegments : null;
-        const seg = segs
-          ? (segs.find((s) => relT >= s.start && relT <= s.end) || segs[segs.length - 1])
-          : { topBox: { x: 0.04, y: 0.06, w: 0.45, h: 0.84 }, bottomBox: { x: 0.51, y: 0.06, w: 0.45, h: 0.84 }, isGroup: false };
 
-        const drawBoxIntoPanel = (b, dx, dy, dw, dh) => {
-          if (b && b.contain) {
-            ctx.save();
-            ctx.filter = "blur(20px) brightness(0.55)";
-            drawCoverRect(ctx, video, b.x * vw, b.y * vh, b.w * vw, b.h * vh, dx, dy, dw, dh);
-            ctx.restore();
-            const sx = b.x * vw, sy = b.y * vh, sw = b.w * vw, sh = b.h * vh;
-            const s = Math.min(dw / sw, dh / sh);
-            ctx.drawImage(video, sx, sy, sw, sh, dx + (dw - sw * s) / 2, dy + (dh - sh * s) / 2, sw * s, sh * s);
+        let targetCx = 0.5;
+        if (segs) {
+          const kfs = segs.map((s) => {
+            const b = s.topBox || { x: 0.25, w: 0.5 };
+            const cx = Math.max(0.05, Math.min(0.95, (Number(b.x) || 0) + (Number(b.w) || 0.5) / 2));
+            const tMid = ((Number(s.start) || 0) + (Number(s.end) || 0)) / 2;
+            return { t: tMid, cx };
+          }).sort((a, b) => a.t - b.t);
+
+          if (kfs.length === 1 || relT <= kfs[0].t) {
+            targetCx = kfs[0].cx;
+          } else if (relT >= kfs[kfs.length - 1].t) {
+            targetCx = kfs[kfs.length - 1].cx;
           } else {
-            drawCoverRect(ctx, video, b.x * vw, b.y * vh, b.w * vw, b.h * vh, dx, dy, dw, dh);
+            for (let ki = 0; ki < kfs.length - 1; ki++) {
+              const a = kfs[ki];
+              const b = kfs[ki + 1];
+              if (relT >= a.t && relT <= b.t) {
+                const span = Math.max(0.001, b.t - a.t);
+                const rawP = (relT - a.t) / span;
+                // Smoothstep easing for natural synchronized pan without sudden jerks
+                const p = rawP * rawP * (3 - 2 * rawP);
+                targetCx = a.cx + (b.cx - a.cx) * p;
+                break;
+              }
+            }
           }
-        };
-
-        if (effAspect === "9:16-podcast-1" || clip.forceSingleScreen) {
-          const b = seg.topBox || { x: 0.22, y: 0.02, w: 0.56, h: 0.96 };
-          drawBoxIntoPanel(b, 0, 0, cw, ch);
-        } else {
-          const halfH = Math.round(ch / 2);
-          const topBox = seg.topBox || { x: 0.04, y: 0.04, w: 0.52, h: 0.90 };
-          const botBox = seg.bottomBox || { x: 0.44, y: 0.04, w: 0.52, h: 0.90 };
-          drawBoxIntoPanel(topBox, 0, 0, cw, halfH);
-          drawBoxIntoPanel(botBox, 0, halfH, cw, ch - halfH);
         }
+
+        const cropH = vh;
+        const cropW = Math.min(vw, Math.round((vh * 9) / 16));
+        const maxSx = Math.max(0, vw - cropW);
+        const sx = Math.max(0, Math.min(maxSx, targetCx * vw - cropW / 2));
+        ctx.drawImage(video, sx, 0, cropW, cropH, 0, 0, cw, ch);
       } else if (effAspect === "9:16-blur") {
         ctx.save();
         ctx.filter = "blur(22px) brightness(0.6)";
